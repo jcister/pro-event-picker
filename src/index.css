@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-gala-bg: #12090E;
+  --color-gala-surface: #1D1017;
+  --color-gala-elevated: #281620;
+  --color-uic-crimson: #B51A3E;
+  --color-uic-crimson-deep: #7B132C;
+  --color-uic-rose: #F2A7BE;
+  --color-uic-gold: #E5C17B;
+  --color-uic-ivory: #FAF6F7;
+  --color-uic-muted: #C9AEB7;
+}
+
+:root {
+  --stage-glow: #8C1D40;
+  --stage-mid: #3C0E1E;
+  --stage-base: #12090E;
+  --stage-surface: #1D1017;
+  --stage-primary: #B51A3E;
+  --stage-primary-hover: #C9234B;
+  --stage-accent-soft: #F2A7BE;
+  --stage-gold: #E5C17B;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--stage-base);
+    color: #FAF6F7;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.gala-stage-bg {
+  background:
+    radial-gradient(
+      ellipse 78% 60% at 44% 22%,
+      color-mix(in srgb, var(--stage-glow) 46%, transparent) 0%,
+      color-mix(in srgb, var(--stage-mid) 36%, transparent) 46%,
+      color-mix(in srgb, var(--stage-base) 96%, #000000) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--stage-mid) 45%, var(--stage-base)) 0%,
+      var(--stage-base) 68%,
+      color-mix(in srgb, var(--stage-base) 85%, #000000) 100%
+    );
+}
+
+.gala-panel {
+  background: color-mix(in srgb, var(--stage-surface) 88%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--stage-accent-soft) 18%, transparent);
+}
+
+.gala-hairline {
+  border-color: color-mix(in srgb, var(--stage-accent-soft) 16%, transparent);
+}
+
+.gala-primary-btn {
+  background-color: var(--stage-primary);
+  color: #FAF6F7;
+}
+
+.gala-primary-btn:hover:not(:disabled) {
+  background-color: var(--stage-primary-hover);
+}
+
+/* Custom subtle scrollbars for formal dark panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--stage-base) 55%, transparent);
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--stage-accent-soft) 24%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--stage-accent-soft) 42%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "UIC Institutional Gathering — Holiday Raffle Studio",
+  "description": "Formal festive raffle wheel and Reindeer Sleigh Race studio for the University of the Immaculate Conception Institutional Gathering, featuring Excel/CSV import and winner spreadsheet export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
