@@ -155,11 +155,15 @@ export const ReindeerRaceCanvas = forwardRef<ReindeerRaceHandle, ReindeerRaceCan
           : '3D ALPINE VILLAGE REINDEER RACE';
 
     return (
-      <div className="flex flex-col items-center w-full max-w-[960px] mx-auto">
+      <div className="flex flex-col items-center w-full max-w-[960px] mx-auto min-h-0">
         {/* 3D WebGL Broadcast Viewport */}
         <div
           style={{ borderColor: hexToRgba(accentSoft, 0.22) }}
-          className="relative w-full h-[420px] sm:h-[490px] lg:h-[520px] rounded-2xl overflow-hidden border shadow-[0_24px_60px_rgba(0,0,0,0.55)] bg-[#0D0810]"
+          className={`relative w-full rounded-2xl overflow-hidden border shadow-[0_24px_60px_rgba(0,0,0,0.55)] bg-[#0D0810] ${
+            controlsHidden
+              ? 'h-[380px] sm:h-[480px] lg:h-[min(58dvh,620px)] lg:min-h-[280px]'
+              : 'h-[340px] sm:h-[420px] lg:h-[min(48dvh,500px)] lg:min-h-[260px]'
+          }`}
         >
           {/* Isolated WebGL Canvas Mount (click to start when idle) */}
           <div
@@ -333,7 +337,7 @@ export const ReindeerRaceCanvas = forwardRef<ReindeerRaceHandle, ReindeerRaceCan
                 ? hexToRgba(goldColor, 0.5)
                 : hexToRgba(accentSoft, 0.18),
           }}
-          className="mt-3.5 w-full px-5 py-3 rounded-2xl border flex flex-wrap items-center justify-between gap-3"
+          className="shrink-0 mt-3 lg:mt-2.5 w-full px-4 py-2.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <span

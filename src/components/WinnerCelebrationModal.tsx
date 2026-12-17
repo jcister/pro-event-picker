@@ -63,7 +63,7 @@ export function WinnerCelebrationModal({
           borderColor: hexToRgba(goldColor, 0.38),
           background: `linear-gradient(180deg, ${bgMid} 0%, ${bgBase} 100%)`,
         }}
-        className="relative w-full max-w-2xl rounded-2xl overflow-hidden border shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
+        className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl border shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
       >
         {/* Top gold hairline sheen */}
         <div

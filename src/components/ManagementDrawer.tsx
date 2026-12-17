@@ -368,7 +368,7 @@ export function ManagementDrawer({
   return (
     <aside
       aria-label="Raffle Management Panel"
-      className="gala-panel rounded-2xl flex flex-col h-full min-h-[560px] lg:max-h-[calc(100vh-112px)] overflow-hidden"
+      className="gala-panel rounded-2xl flex flex-col h-full min-h-[520px] lg:min-h-0 lg:h-full lg:max-h-none overflow-hidden"
     >
       {/* Clean Top Segmented Navigation */}
       <div className="p-3 border-b gala-hairline">

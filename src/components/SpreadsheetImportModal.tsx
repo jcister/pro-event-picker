@@ -114,7 +114,7 @@ export function SpreadsheetImportModal({
                 onChange={(e) => setDeptCol(Number(e.target.value))}
                 className="w-full px-3 py-2.5 rounded-lg bg-[#12090E] border border-[#F2A7BE]/20 text-sm text-[#FAF6F7] focus:outline-none focus:border-[#E5C17B]"
               >
-                <option value={-1}>None — Default to General Pool</option>
+                <option value={-1}>None — Leave blank</option>
                 {data.headers.map((header, idx) => (
                   <option key={`${header}-${idx}`} value={idx}>
                     Column {idx + 1}: {header}
@@ -229,7 +229,9 @@ export function SpreadsheetImportModal({
                       >
                         <div className="min-w-0">
                           <span className="text-[#FAF6F7] font-medium">{dup.name}</span>
-                          <span className="text-[#C9AEB7] ml-2">· {dup.department}</span>
+                          {dup.department && (
+                            <span className="text-[#C9AEB7] ml-2">· {dup.department}</span>
+                          )}
                         </div>
                         <span className="text-[11px] text-[#E5C17B] whitespace-nowrap shrink-0">
                           {dup.reason === 'within-file' ? 'Repeated in file' : 'Already in roster'}

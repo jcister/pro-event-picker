@@ -419,7 +419,7 @@ export default function App() {
   return (
     <div
       style={stageThemeVars}
-      className="min-h-screen gala-stage-bg text-[#FAF6F7] relative flex flex-col"
+      className="min-h-screen lg:h-dvh lg:overflow-hidden gala-stage-bg text-[#FAF6F7] relative flex flex-col"
     >
       {/* Dynamic Ambient Stage Effects Layer (Sparkles / Snow / Petals / Off) */}
       <AmbientSnowCanvas
@@ -485,10 +485,10 @@ export default function App() {
       {/* Main Content Workspace */}
       <main
         id="stage"
-        className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col justify-center"
+        className="relative z-10 flex-1 lg:min-h-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-4 flex flex-col justify-center"
       >
         <div
-          className={`grid gap-8 items-start ${
+          className={`grid gap-6 lg:gap-7 items-start lg:h-full lg:min-h-0 lg:items-stretch ${
             controlsHidden ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-12'
           }`}
         >
@@ -496,18 +496,30 @@ export default function App() {
           <section
             className={`${
               controlsHidden ? 'max-w-5xl mx-auto w-full' : 'lg:col-span-8'
-            } flex flex-col items-center`}
+            } flex flex-col items-center lg:h-full lg:min-h-0 lg:justify-center`}
           >
             {/* Prominent Dynamic Event Headline Lockup */}
-            <div className="text-center max-w-3xl mx-auto px-6">
+            <div className="shrink-0 text-center max-w-4xl mx-auto px-4 sm:px-6">
               {settings.institutionTitle.trim() && (
-                <p className="font-script text-3xl sm:text-5xl lg:text-[3.25rem] text-[var(--stage-gold)] leading-tight tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+                <p
+                  className={`font-script text-[var(--stage-gold)] leading-tight tracking-wide drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] ${
+                    controlsHidden
+                      ? 'text-3xl sm:text-5xl lg:text-[clamp(2.25rem,4.8vh,4.25rem)]'
+                      : 'text-2xl sm:text-4xl lg:text-[clamp(1.85rem,3.6vh,3.25rem)]'
+                  }`}
+                >
                   {settings.institutionTitle}
                 </p>
               )}
 
               {settings.eventHeading.trim() && (
-                <h1 className="mt-1 font-serif text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#FAF6F7] [text-wrap:balance]">
+                <h1
+                  className={`mt-0.5 font-serif leading-[1.08] font-semibold tracking-tight text-[#FAF6F7] [text-wrap:balance] ${
+                    controlsHidden
+                      ? 'text-3xl sm:text-5xl lg:text-[clamp(2.5rem,5.8vh,4.75rem)]'
+                      : 'text-2xl sm:text-4xl lg:text-[clamp(2rem,4.4vh,3.75rem)]'
+                  }`}
+                >
                   {headingParts.leading}
                   {headingParts.accent && (
                     <>
@@ -521,7 +533,13 @@ export default function App() {
               )}
 
               {settings.eventSubtitle.trim() && (
-                <p className="mt-1.5 text-sm sm:text-base lg:text-lg text-[#C9AEB7]">
+                <p
+                  className={`mt-1 text-[#C9AEB7] ${
+                    controlsHidden
+                      ? 'text-sm sm:text-base lg:text-[clamp(0.95rem,2vh,1.35rem)]'
+                      : 'text-xs sm:text-sm lg:text-[clamp(0.8rem,1.65vh,1.1rem)]'
+                  }`}
+                >
                   {settings.eventSubtitle}
                 </p>
               )}
@@ -529,7 +547,7 @@ export default function App() {
 
             {/* Interactive Draw Mode Switcher (hidden in Clean LED Projection Mode) */}
             {!controlsHidden && (
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <div className="shrink-0 mt-3 lg:mt-2.5 flex flex-wrap items-center justify-center gap-2">
                 <div className="inline-flex items-center p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
                   <button
                     type="button"
@@ -583,7 +601,11 @@ export default function App() {
             )}
 
             {/* Active Interactive Canvas */}
-            <div className={`${controlsHidden ? 'mt-4' : 'mt-5'} w-full flex items-center justify-center`}>
+            <div
+              className={`${
+                controlsHidden ? 'mt-3 sm:mt-4' : 'mt-2.5 lg:mt-2'
+              } w-full shrink min-h-0 flex items-center justify-center`}
+            >
               {drawMode === 'wheel' ? (
                 <SpinWheelCanvas
                   ref={wheelRef}
@@ -623,8 +645,8 @@ export default function App() {
 
             {/* Primary Draw Action & Shuffle / Sound / Effects Toolbar (hidden in Clean LED Projection Mode) */}
             {!controlsHidden && (
-              <>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <div className="shrink-0 w-full flex flex-col items-center">
+                <div className="mt-3 lg:mt-2.5 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
                     disabled={isBusy || activeParticipants.length === 0}
@@ -632,7 +654,7 @@ export default function App() {
                     style={{
                       boxShadow: `0 12px 34px ${hexToRgba(resolvedTheme.primary, 0.45)}`,
                     }}
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl gala-primary-btn active:scale-[0.99] disabled:opacity-40 text-sm sm:text-base font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)]"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-2.5 lg:py-3 rounded-xl gala-primary-btn active:scale-[0.99] disabled:opacity-40 text-sm sm:text-base font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)]"
                   >
                     {drawMode === 'wheel' ? (
                       <>
@@ -703,19 +725,19 @@ export default function App() {
                   </div>
                 </div>
 
-                <p className="mt-3 text-[11px] text-[#C9AEB7]/65 text-center">
+                <p className="mt-2 lg:mt-1.5 text-[11px] text-[#C9AEB7]/65 text-center">
                   Press <span className="font-mono text-[#FAF6F7]/85">Space</span> to draw
                   <span className="mx-2" aria-hidden="true">·</span>
                   Click the emblem on the top-right (or press{' '}
                   <span className="font-mono text-[#FAF6F7]/85">H</span>) to hide all controls
                 </p>
-              </>
+              </div>
             )}
           </section>
 
           {/* COLLAPSIBLE MANAGEMENT & CUSTOMIZATION PANEL (hidden in Clean LED Projection Mode) */}
           {!controlsHidden && (
-            <div className="lg:col-span-4 w-full">
+            <div className="lg:col-span-4 w-full lg:h-full lg:min-h-0">
               <ManagementDrawer
                 activeTab={activeDrawerTab}
                 onTabChange={setActiveDrawerTab}
@@ -761,7 +783,7 @@ export default function App() {
 
       {/* Quiet Dynamic Footer (hidden in Clean LED Projection Mode) */}
       {!controlsHidden && (
-        <footer className="relative z-10 border-t gala-hairline py-4 px-5 sm:px-8">
+        <footer className="relative z-10 shrink-0 border-t gala-hairline py-3 lg:py-2.5 px-5 sm:px-8">
           <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#C9AEB7]/75">
             <p className="font-serif italic text-[#EADCE1]/85">
               {settings.footerMotto.trim() || 'Live Event Raffle & Celebration Stage'}

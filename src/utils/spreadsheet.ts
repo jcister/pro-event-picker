@@ -203,7 +203,7 @@ export function extractParticipantsFromSheet(
     participants.push({
       id: createId('entry'),
       name: rawName,
-      department: rawDept || 'General Pool',
+      department: rawDept,
       active: true,
     });
   }

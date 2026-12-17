@@ -130,9 +130,9 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
 
       const updateSize = () => {
         const rect = container.getBoundingClientRect();
-        const available = Math.min(rect.width, rect.height > 260 ? rect.height : rect.width);
-        const maxDim = expanded ? 660 : 600;
-        const clamped = Math.max(300, Math.min(maxDim, Math.floor(available)));
+        const available = Math.min(rect.width, rect.height > 200 ? rect.height : rect.width);
+        const maxDim = expanded ? 700 : 600;
+        const clamped = Math.max(220, Math.min(maxDim, Math.floor(available)));
         setCanvasSize(clamped);
       };
 
@@ -628,12 +628,13 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
     };
 
     return (
-      <div className="flex flex-col items-center w-full">
+      <div className="flex flex-col items-center justify-center w-full min-h-0">
         <div
           ref={containerRef}
-          className={`relative flex items-center justify-center w-full aspect-square ${
-            expanded ? 'max-w-[660px]' : 'max-w-[600px]'
-          }`}
+          style={{
+            maxWidth: expanded ? 'min(700px, 58dvh)' : 'min(600px, 48dvh)',
+          }}
+          className="relative flex items-center justify-center w-full aspect-square"
         >
           <canvas
             ref={canvasRef}
@@ -662,16 +663,20 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
                 ? `0 12px 42px ${hexToRgba(primaryColor, 0.34)}`
                 : undefined,
           }}
-          className="mt-4 w-full max-w-[820px] min-h-[104px] sm:min-h-[120px] px-5 py-4 rounded-2xl border flex flex-col items-center justify-center text-center transition-colors backdrop-blur-md"
+          className={`shrink-0 w-full max-w-[820px] px-5 py-2.5 xl:py-3 rounded-2xl border flex flex-col items-center justify-center text-center transition-colors backdrop-blur-md ${
+            expanded
+              ? 'mt-3 min-h-[82px] sm:min-h-[96px]'
+              : 'mt-2.5 min-h-[76px] sm:min-h-[86px]'
+          }`}
         >
           {highlightedEntry ? (
             <>
-              <p className="w-full font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-[#FAF6F7] tracking-tight truncate drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+              <p className="w-full font-serif text-2xl sm:text-3xl lg:text-3xl xl:text-4xl font-bold leading-tight text-[#FAF6F7] tracking-tight truncate drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
                 {highlightedEntry.name}
               </p>
               <p
                 style={{ color: goldColor }}
-                className="mt-1.5 w-full text-sm sm:text-lg lg:text-xl font-medium tracking-wide truncate"
+                className="mt-1 w-full text-xs sm:text-sm lg:text-base xl:text-lg font-medium tracking-wide truncate"
               >
                 {highlightedEntry.department}
               </p>
