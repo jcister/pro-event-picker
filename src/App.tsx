@@ -20,16 +20,27 @@ import { WinnerCelebrationModal } from './components/WinnerCelebrationModal';
 import {
   AmbientEffectType,
   CelebrationSettings,
+  CustomEventPreset,
   DrawMode,
   DrawState,
   DrawerTab,
   ParsedSpreadsheetData,
   Participant,
   RaceThemeType,
+  RaffleSessionRecord,
   SAMPLE_PARTICIPANTS,
   WinnerRecord,
 } from './types/raffle';
 import { holidayAudio } from './utils/audio';
+import {
+  deleteCustomPreset,
+  deleteSessionRecord,
+  extractPresetSettings,
+  loadCustomPresets,
+  loadSessionHistory,
+  saveCustomPreset,
+  saveSessionRecord,
+} from './utils/offlineDb';
 import { getSampleIconUrl } from './utils/sampleIcons';
 import { normalizeParticipantName, parseSpreadsheetFile } from './utils/spreadsheet';
 import {
@@ -87,9 +98,26 @@ export default function App() {
   const [currentWinner, setCurrentWinner] = useState<WinnerRecord | null>(null);
   const [pendingImport, setPendingImport] = useState<ParsedSpreadsheetData | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [customPresets, setCustomPresets] = useState<CustomEventPreset[]>([]);
+  const [sessionHistory, setSessionHistory] = useState<RaffleSessionRecord[]>([]);
 
   const wheelRef = useRef<SpinWheelHandle | null>(null);
   const raceRef = useRef<ReindeerRaceHandle | null>(null);
+
+  // Hydrate offline-first presets & raffle session history from IndexedDB
+  useEffect(() => {
+    let active = true;
+    void Promise.all([loadCustomPresets(), loadSessionHistory()]).then(
+      ([loadedPresets, loadedSessions]) => {
+        if (!active) return;
+        setCustomPresets(loadedPresets);
+        setSessionHistory(loadedSessions);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Sync audio engine configuration
   useEffect(() => {
@@ -226,7 +254,8 @@ export default function App() {
         celebrationMessage: interpolateCelebrationMessage(
           settings.messageTemplate,
           winner.name,
-          winner.department
+          winner.department,
+          settings.messageTemplateNoDept
         ),
         drawnAt: new Date().toISOString(),
         removedFromPool: false,
@@ -236,8 +265,19 @@ export default function App() {
       setCurrentWinner(record);
       setDrawState('CELEBRATING');
     },
-    [winners, drawMode, settings.messageTemplate]
+    [winners, drawMode, settings.messageTemplate, settings.messageTemplateNoDept]
   );
+
+  const handleUpdateCurrentWinnerMessage = (nextMessage: string) => {
+    if (!currentWinner) return;
+    const trimmed = nextMessage.trim();
+    if (!trimmed) return;
+    const targetWinId = currentWinner.id;
+    setCurrentWinner((prev) => (prev ? { ...prev, celebrationMessage: trimmed } : prev));
+    setWinners((prev) =>
+      prev.map((w) => (w.id === targetWinId ? { ...w, celebrationMessage: trimmed } : w))
+    );
+  };
 
   const handleKeepWinnerInPool = () => {
     setCurrentWinner(null);
@@ -380,6 +420,78 @@ export default function App() {
       setParticipants((prev) => [...prev, ...imported]);
     }
     setPendingImport(null);
+  };
+
+  // Custom Event Preset CRUD (IndexedDB offline store)
+  const handleSaveCustomPreset = async (name: string, includeLogo: boolean) => {
+    const now = new Date().toISOString();
+    const nextPreset: CustomEventPreset = {
+      id: createId('preset'),
+      name,
+      createdAt: now,
+      updatedAt: now,
+      includeLogo,
+      settings: extractPresetSettings(settings, includeLogo),
+    };
+    await saveCustomPreset(nextPreset);
+    setCustomPresets((prev) => [nextPreset, ...prev]);
+  };
+
+  const handleUpdateCustomPreset = async (id: string) => {
+    const existing = customPresets.find((p) => p.id === id);
+    if (!existing) return;
+    const updated: CustomEventPreset = {
+      ...existing,
+      updatedAt: new Date().toISOString(),
+      settings: extractPresetSettings(settings, existing.includeLogo),
+    };
+    await saveCustomPreset(updated);
+    setCustomPresets((prev) => [updated, ...prev.filter((p) => p.id !== id)]);
+  };
+
+  const handleDeleteCustomPreset = async (id: string) => {
+    await deleteCustomPreset(id);
+    setCustomPresets((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleImportCustomPresets = async (imported: CustomEventPreset[]) => {
+    for (const preset of imported) {
+      await saveCustomPreset(preset);
+    }
+    setCustomPresets((prev) => [...imported, ...prev]);
+  };
+
+  // Raffle Session History Archive CRUD (IndexedDB offline store)
+  const handleSaveSessionRecord = async (name: string) => {
+    const record: RaffleSessionRecord = {
+      id: createId('session'),
+      name,
+      institutionTitle: settings.institutionTitle,
+      eventHeading: settings.eventHeading,
+      savedAt: new Date().toISOString(),
+      participants: participants.map((p) => ({ ...p })),
+      winners: winners.map((w) => ({ ...w })),
+    };
+    await saveSessionRecord(record);
+    setSessionHistory((prev) => [record, ...prev]);
+  };
+
+  const handleRestoreSessionRecord = (session: RaffleSessionRecord) => {
+    if (isBusy) return;
+    setParticipants(session.participants.map((p) => ({ ...p })));
+    setWinners(session.winners.map((w) => ({ ...w })));
+  };
+
+  const handleDeleteSessionRecord = async (id: string) => {
+    await deleteSessionRecord(id);
+    setSessionHistory((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const handleImportSessionRecords = async (imported: RaffleSessionRecord[]) => {
+    for (const session of imported) {
+      await saveSessionRecord(session);
+    }
+    setSessionHistory((prev) => [...imported, ...prev]);
   };
 
   const toggleBrowserFullscreen = () => {
@@ -772,6 +884,16 @@ export default function App() {
                 onToggleWinnerVoidStatus={handleToggleWinnerVoidStatus}
                 onDeleteWinnerRecord={handleDeleteWinnerRecord}
                 onClearWinnersLog={() => setWinners([])}
+                customPresets={customPresets}
+                sessionHistory={sessionHistory}
+                onSaveCustomPreset={handleSaveCustomPreset}
+                onUpdateCustomPreset={handleUpdateCustomPreset}
+                onDeleteCustomPreset={handleDeleteCustomPreset}
+                onImportCustomPresets={handleImportCustomPresets}
+                onSaveSessionRecord={handleSaveSessionRecord}
+                onRestoreSessionRecord={handleRestoreSessionRecord}
+                onDeleteSessionRecord={handleDeleteSessionRecord}
+                onImportSessionRecords={handleImportSessionRecords}
                 onUpdateSettings={(patch) =>
                   setSettings((prev) => ({ ...prev, ...patch }))
                 }
@@ -812,6 +934,7 @@ export default function App() {
           onKeepInPool={handleKeepWinnerInPool}
           onRemoveFromPool={handleRemoveCurrentWinnerFromPool}
           onVoidAbsentDraw={handleVoidCurrentWinnerDraw}
+          onUpdateMessage={handleUpdateCurrentWinnerMessage}
         />
       )}
 

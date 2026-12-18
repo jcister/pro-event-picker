@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import { ParsedSpreadsheetData, Participant, SAMPLE_PARTICIPANTS, WinnerRecord } from '../types/raffle';
-import { createId } from './storage';
+import { createId, hasDepartmentValue } from './storage';
 
 function normalizeHeader(value: string): string {
   return value
@@ -289,7 +289,7 @@ function buildWinnersExportRows(winners: WinnerRecord[]) {
     .map((w) => ({
       'Draw #': w.drawNumber,
       Name: w.name,
-      Department: w.department,
+      Department: hasDepartmentValue(w.department) ? w.department : '',
       Status: w.status === 'absent_voided' ? 'Absent / Voided' : 'Confirmed',
       'Draw Mode': w.mode === 'wheel' ? 'Spin the Wheel' : 'Grand Race',
       'Drawn At': new Date(w.drawnAt).toLocaleString(),

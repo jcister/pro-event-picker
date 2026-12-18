@@ -283,7 +283,9 @@ export function SpreadsheetImportModal({
                           {idx + 1}
                         </td>
                         <td className="py-2 px-4 text-[#FAF6F7] font-medium">{entry.name}</td>
-                        <td className="py-2 px-4 text-[#C9AEB7]">{entry.department}</td>
+                        <td className="py-2 px-4 text-[#C9AEB7]">
+                          {entry.department || <span className="text-[#C9AEB7]/45">—</span>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

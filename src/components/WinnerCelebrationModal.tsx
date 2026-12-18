@@ -1,8 +1,9 @@
-import { Check, RotateCcw, UserMinus, X } from 'lucide-react';
+import { Check, Edit3, RotateCcw, UserMinus, X } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useState } from 'react';
 import { RaceThemeType, WinnerRecord } from '../types/raffle';
 import { getSampleIconUrl } from '../utils/sampleIcons';
-import { hexToRgba } from '../utils/storage';
+import { hasDepartmentValue, hexToRgba } from '../utils/storage';
 
 interface WinnerCelebrationModalProps {
   winner: WinnerRecord;
@@ -17,6 +18,7 @@ interface WinnerCelebrationModalProps {
   onKeepInPool: () => void;
   onRemoveFromPool: () => void;
   onVoidAbsentDraw: () => void;
+  onUpdateMessage?: (message: string) => void;
 }
 
 export function WinnerCelebrationModal({
@@ -32,8 +34,13 @@ export function WinnerCelebrationModal({
   onKeepInPool,
   onRemoveFromPool,
   onVoidAbsentDraw,
+  onUpdateMessage,
 }: WinnerCelebrationModalProps) {
+  const [isEditingMessage, setIsEditingMessage] = useState(false);
+  const [draftMessage, setDraftMessage] = useState(winner.celebrationMessage);
+
   const resolvedLogo = logoUrl || getSampleIconUrl(undefined);
+  const showDepartment = hasDepartmentValue(winner.department);
   const formattedTime = new Date(winner.drawnAt).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -124,13 +131,15 @@ export function WinnerCelebrationModal({
             {winner.name}
           </h2>
 
-          {/* Winner Department */}
-          <p
-            style={{ color: goldColor }}
-            className="mt-2.5 text-base sm:text-xl font-medium tracking-wide"
-          >
-            {winner.department}
-          </p>
+          {/* Winner Department (omitted cleanly when participant has no department/team) */}
+          {showDepartment && (
+            <p
+              style={{ color: goldColor }}
+              className="mt-2.5 text-base sm:text-xl font-medium tracking-wide"
+            >
+              {winner.department}
+            </p>
+          )}
 
           {/* Delicate hairline divider */}
           <div
@@ -140,10 +149,62 @@ export function WinnerCelebrationModal({
             className="my-6 h-px w-32 mx-auto"
           />
 
-          {/* Custom Celebration Message */}
-          <p className="mx-auto max-w-md text-sm sm:text-base leading-relaxed text-[#EADCE1]">
-            {winner.celebrationMessage}
-          </p>
+          {/* Custom Celebration Message (still editable inline) */}
+          {isEditingMessage ? (
+            <div className="mx-auto max-w-md space-y-2.5 text-left">
+              <textarea
+                rows={3}
+                value={draftMessage}
+                onChange={(e) => setDraftMessage(e.target.value)}
+                aria-label="Edit celebration message"
+                className="w-full p-3 rounded-lg bg-black/45 border border-white/20 text-sm text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[#E5C17B]"
+              />
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftMessage(winner.celebrationMessage);
+                    setIsEditingMessage(false);
+                  }}
+                  className="px-3 py-1.5 rounded-md text-xs text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!draftMessage.trim()}
+                  onClick={() => {
+                    onUpdateMessage?.(draftMessage);
+                    setIsEditingMessage(false);
+                  }}
+                  style={{ backgroundColor: primaryColor }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold text-[#FAF6F7] hover:brightness-110 disabled:opacity-40 transition-all"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Save Message
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-md space-y-2">
+              <p className="text-sm sm:text-base leading-relaxed text-[#EADCE1]">
+                {winner.celebrationMessage}
+              </p>
+              {onUpdateMessage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftMessage(winner.celebrationMessage);
+                    setIsEditingMessage(true);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7]/65 hover:text-[#FAF6F7] transition-colors"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  Edit message
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Explicit Manual Winner Removal Choices */}
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">

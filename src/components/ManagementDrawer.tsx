@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Archive,
   Check,
   Download,
   Edit3,
@@ -26,10 +27,12 @@ import {
   AmbientEffectType,
   CELEBRATION_MESSAGE_PRESETS,
   CelebrationSettings,
+  CustomEventPreset,
   DEFAULT_CELEBRATION_SETTINGS,
   DrawerTab,
   Participant,
   RaceThemeType,
+  RaffleSessionRecord,
   STAGE_THEME_PRESETS,
   WHEEL_PALETTE_PRESETS,
   WinnerRecord,
@@ -42,7 +45,15 @@ import {
   exportWinnersToExcel,
   normalizeParticipantName,
 } from '../utils/spreadsheet';
-import { createId, getSegmentColor, interpolateCelebrationMessage } from '../utils/storage';
+import {
+  createId,
+  getSegmentColor,
+  hasDepartmentValue,
+  interpolateCelebrationMessage,
+  rephraseTemplateWithoutDepartment,
+} from '../utils/storage';
+import { HistoryPanel } from './HistoryPanel';
+import { PresetLibrarySection } from './PresetLibrarySection';
 
 type CustomizeSubTab = 'branding' | 'theme' | 'message';
 
@@ -67,6 +78,16 @@ interface ManagementDrawerProps {
   onToggleWinnerVoidStatus: (winnerRecordId: string) => void;
   onDeleteWinnerRecord: (winnerRecordId: string) => void;
   onClearWinnersLog: () => void;
+  customPresets: CustomEventPreset[];
+  sessionHistory: RaffleSessionRecord[];
+  onSaveCustomPreset: (name: string, includeLogo: boolean) => Promise<void>;
+  onUpdateCustomPreset: (id: string) => Promise<void>;
+  onDeleteCustomPreset: (id: string) => Promise<void>;
+  onImportCustomPresets: (presets: CustomEventPreset[]) => Promise<void>;
+  onSaveSessionRecord: (name: string) => Promise<void>;
+  onRestoreSessionRecord: (session: RaffleSessionRecord) => void;
+  onDeleteSessionRecord: (id: string) => Promise<void>;
+  onImportSessionRecords: (sessions: RaffleSessionRecord[]) => Promise<void>;
   onUpdateSettings: (patch: Partial<CelebrationSettings>) => void;
 }
 
@@ -104,6 +125,16 @@ export function ManagementDrawer({
   onToggleWinnerVoidStatus,
   onDeleteWinnerRecord,
   onClearWinnersLog,
+  customPresets,
+  sessionHistory,
+  onSaveCustomPreset,
+  onUpdateCustomPreset,
+  onDeleteCustomPreset,
+  onImportCustomPresets,
+  onSaveSessionRecord,
+  onRestoreSessionRecord,
+  onDeleteSessionRecord,
+  onImportSessionRecords,
   onUpdateSettings,
 }: ManagementDrawerProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -149,7 +180,7 @@ export function ManagementDrawer({
   const departments = useMemo(() => {
     const set = new Set<string>();
     participants.forEach((p) => {
-      if (p.department.trim()) set.add(p.department.trim());
+      if (hasDepartmentValue(p.department)) set.add(p.department.trim());
     });
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [participants]);
@@ -192,7 +223,7 @@ export function ManagementDrawer({
     e.preventDefault();
     const trimmedName = newName.trim();
     if (!trimmedName) return;
-    const dept = newDepartment.trim() || 'General Pool';
+    const dept = newDepartment.trim();
 
     if (allNormalizedNames.has(normalizeParticipantName(trimmedName))) {
       setDuplicateManualPending({ name: trimmedName, department: dept });
@@ -241,7 +272,7 @@ export function ManagementDrawer({
       uniqueEntries.push({
         id: createId('entry'),
         name,
-        department: dept || 'General Pool',
+        department: dept,
         active: true,
       });
     }
@@ -270,16 +301,33 @@ export function ManagementDrawer({
     if (trimmed) {
       onUpdateParticipant(editingId, {
         name: trimmed,
-        department: editDept.trim() || 'General Pool',
+        department: editDept.trim(),
       });
     }
     setEditingId(null);
   };
 
-  const samplePreviewParticipant = participants[0] ?? {
-    name: 'Dr. Maria Elena Santos',
-    department: 'Information Technology',
-  };
+  const previewWithDept =
+    participants.find((p) => hasDepartmentValue(p.department)) ?? {
+      name: 'Dr. Maria Elena Santos',
+      department: 'Information Technology',
+    };
+
+  const previewWithoutDept =
+    participants.find((p) => !hasDepartmentValue(p.department)) ?? {
+      name: previewWithDept.name,
+      department: '',
+    };
+
+  const noDeptParticipantCount = useMemo(
+    () => participants.filter((p) => !hasDepartmentValue(p.department)).length,
+    [participants]
+  );
+
+  const autoRephrasedNoDept = useMemo(
+    () => rephraseTemplateWithoutDepartment(settings.messageTemplate),
+    [settings.messageTemplate]
+  );
 
   // Renders a square 512x512 PNG data URL (preserves transparency, safe for localStorage)
   const renderSquareIconDataUrl = (img: HTMLImageElement, centerCrop: boolean): string => {
@@ -372,11 +420,11 @@ export function ManagementDrawer({
     >
       {/* Clean Top Segmented Navigation */}
       <div className="p-3 border-b gala-hairline">
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/35 border border-white/10">
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/35 border border-white/10">
           <button
             type="button"
             onClick={() => onTabChange('participants')}
-            className={`px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'participants'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
@@ -387,7 +435,7 @@ export function ManagementDrawer({
           <button
             type="button"
             onClick={() => onTabChange('winners')}
-            className={`px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'winners'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
@@ -397,8 +445,19 @@ export function ManagementDrawer({
           </button>
           <button
             type="button"
+            onClick={() => onTabChange('history')}
+            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+              activeTab === 'history'
+                ? 'gala-primary-btn shadow-sm'
+                : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+            }`}
+          >
+            History ({sessionHistory.length})
+          </button>
+          <button
+            type="button"
             onClick={() => onTabChange('celebration')}
-            className={`px-2.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'celebration'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
@@ -484,7 +543,7 @@ export function ManagementDrawer({
                   value={newDepartment}
                   onChange={(e) => setNewDepartment(e.target.value)}
                   disabled={isBusy}
-                  placeholder="Department / Team"
+                  placeholder="Department / Team (optional)"
                   aria-label="Participant department"
                   className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/14 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
                 />
@@ -694,9 +753,11 @@ export function ManagementDrawer({
                             <p className="text-xs font-medium text-[#FAF6F7] truncate">
                               {p.name}
                             </p>
-                            <p className="text-[11px] text-[#C9AEB7] truncate">
-                              {p.department}
-                            </p>
+                            {hasDepartmentValue(p.department) && (
+                              <p className="text-[11px] text-[#C9AEB7] truncate">
+                                {p.department}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -880,7 +941,9 @@ export function ManagementDrawer({
                         >
                           {w.name}
                         </p>
-                        <p className="text-xs text-[#C9AEB7] truncate">{w.department}</p>
+                        {hasDepartmentValue(w.department) && (
+                          <p className="text-xs text-[#C9AEB7] truncate">{w.department}</p>
+                        )}
                       </div>
 
                       <button
@@ -939,8 +1002,15 @@ export function ManagementDrawer({
             )}
           </div>
 
-          <div className="px-4 py-3 border-t gala-hairline bg-black/25 flex items-center justify-between text-xs">
-            <span className="text-[#C9AEB7]/75">Auto-saved in browser</span>
+          <div className="px-4 py-3 border-t gala-hairline bg-black/25 flex items-center justify-between gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => onTabChange('history')}
+              className="inline-flex items-center gap-1.5 text-[var(--stage-gold)] hover:brightness-110 font-medium transition-colors whitespace-nowrap"
+            >
+              <Archive className="w-3.5 h-3.5" />
+              Save to History
+            </button>
             {confirmClearWinners ? (
               <div className="flex items-center gap-2">
                 <button
@@ -975,7 +1045,22 @@ export function ManagementDrawer({
         </div>
       )}
 
-      {/* TAB 3: UNIVERSAL CUSTOMIZATION STUDIO (Organized into 3 clean sub-tabs) */}
+      {/* TAB 3: OFFLINE RAFFLE SESSION HISTORY & BACKUPS */}
+      {activeTab === 'history' && (
+        <HistoryPanel
+          sessions={sessionHistory}
+          currentParticipants={participants}
+          currentWinners={winners}
+          settings={settings}
+          isBusy={isBusy}
+          onSaveSession={onSaveSessionRecord}
+          onRestoreSession={onRestoreSessionRecord}
+          onDeleteSession={onDeleteSessionRecord}
+          onImportSessions={onImportSessionRecords}
+        />
+      )}
+
+      {/* TAB 4: UNIVERSAL CUSTOMIZATION STUDIO (Organized into 3 clean sub-tabs) */}
       {activeTab === 'celebration' && (
         <div className="flex-1 flex flex-col min-h-0">
           {/* Sub-navigation bar */}
@@ -1026,6 +1111,18 @@ export function ManagementDrawer({
             {/* SUB-TAB A: BRANDING, TITLES & ICON PICKER */}
             {customizeSubTab === 'branding' && (
               <>
+                <PresetLibrarySection
+                  settings={settings}
+                  customPresets={customPresets}
+                  onApplySettings={onUpdateSettings}
+                  onSavePreset={onSaveCustomPreset}
+                  onUpdatePreset={onUpdateCustomPreset}
+                  onDeletePreset={onDeleteCustomPreset}
+                  onImportPresets={onImportCustomPresets}
+                />
+
+                <div className="h-px bg-white/10" />
+
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-semibold text-[#FAF6F7]">
@@ -1515,7 +1612,7 @@ export function ManagementDrawer({
             {/* SUB-TAB C: CELEBRATION MESSAGE, PACING & AUDIO */}
             {customizeSubTab === 'message' && (
               <>
-                <section className="space-y-2.5">
+                <section className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="celebration-msg-input"
@@ -1532,7 +1629,20 @@ export function ManagementDrawer({
                     id="celebration-msg-input"
                     rows={3}
                     value={settings.messageTemplate}
-                    onChange={(e) => onUpdateSettings({ messageTemplate: e.target.value })}
+                    onChange={(e) => {
+                      const nextTemplate = e.target.value;
+                      const wasAutoSynced =
+                        settings.messageTemplateNoDept.trim() === autoRephrasedNoDept.trim();
+                      onUpdateSettings({
+                        messageTemplate: nextTemplate,
+                        ...(wasAutoSynced
+                          ? {
+                              messageTemplateNoDept:
+                                rephraseTemplateWithoutDepartment(nextTemplate),
+                            }
+                          : {}),
+                      });
+                    }}
                     className="w-full p-3 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
                   />
 
@@ -1541,7 +1651,12 @@ export function ManagementDrawer({
                       <button
                         key={preset.label}
                         type="button"
-                        onClick={() => onUpdateSettings({ messageTemplate: preset.template })}
+                        onClick={() =>
+                          onUpdateSettings({
+                            messageTemplate: preset.template,
+                            messageTemplateNoDept: preset.noDeptTemplate,
+                          })
+                        }
                         className="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-[11px] text-[#EADCE1] transition-colors whitespace-nowrap"
                       >
                         {preset.label}
@@ -1549,18 +1664,91 @@ export function ManagementDrawer({
                     ))}
                   </div>
 
-                  {/* Live interpolated preview */}
-                  <div className="p-3 rounded-lg bg-black/30 border border-[var(--stage-gold)]/25 space-y-1">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--stage-gold)]">
-                      Live Preview
-                    </span>
-                    <p className="text-xs text-[#EADCE1] leading-relaxed">
-                      {interpolateCelebrationMessage(
-                        settings.messageTemplate,
-                        samplePreviewParticipant.name,
-                        samplePreviewParticipant.department
-                      )}
+                  {/* Editable fallback phrasing when participant has no department or team */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="celebration-msg-nodept-input"
+                        className="text-[11px] font-medium text-[#C9AEB7]"
+                      >
+                        When No Department / Team
+                      </label>
+                      <div className="flex items-center gap-2.5">
+                        {settings.messageTemplateNoDept.trim() !== autoRephrasedNoDept.trim() && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateSettings({
+                                messageTemplateNoDept: autoRephrasedNoDept,
+                              })
+                            }
+                            className="text-[11px] text-[var(--stage-gold)] hover:brightness-110 transition-colors whitespace-nowrap"
+                          >
+                            Auto-rephrase
+                          </button>
+                        )}
+                        <span className="text-[11px] font-mono text-[var(--stage-gold)]">
+                          {'{name}'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <textarea
+                      id="celebration-msg-nodept-input"
+                      rows={2}
+                      value={settings.messageTemplateNoDept}
+                      onChange={(e) =>
+                        onUpdateSettings({ messageTemplateNoDept: e.target.value })
+                      }
+                      className="w-full p-2.5 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
+                    />
+                    <p className="text-[11px] text-[#C9AEB7]/75">
+                      Used automatically whenever a drawn winner has no department or team.
                     </p>
+                  </div>
+
+                  {/* Live interpolated preview for both states */}
+                  <div className="p-3 rounded-lg bg-black/30 border border-[var(--stage-gold)]/25 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--stage-gold)]">
+                        Live Preview
+                      </span>
+                      {noDeptParticipantCount > 0 && (
+                        <span className="text-[10px] text-[#C9AEB7] font-mono tabular-nums">
+                          {noDeptParticipantCount} without dept/team
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-medium text-[#C9AEB7]/80">
+                        With Department ({previewWithDept.department})
+                      </p>
+                      <p className="text-xs text-[#EADCE1] leading-relaxed">
+                        {interpolateCelebrationMessage(
+                          settings.messageTemplate,
+                          previewWithDept.name,
+                          previewWithDept.department,
+                          settings.messageTemplateNoDept
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="h-px bg-white/10" />
+
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-medium text-[#C9AEB7]/80">
+                        Without Department / Team (Rephrased)
+                      </p>
+                      <p className="text-xs text-[#EADCE1] leading-relaxed">
+                        {interpolateCelebrationMessage(
+                          settings.messageTemplate,
+                          previewWithoutDept.name,
+                          '',
+                          settings.messageTemplateNoDept
+                        )}
+                      </p>
+                    </div>
                   </div>
                 </section>
 

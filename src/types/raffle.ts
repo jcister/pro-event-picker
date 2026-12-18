@@ -4,7 +4,7 @@ export type DrawMode = 'wheel' | 'reindeer';
 
 export type DrawState = 'IDLE' | 'RUNNING' | 'PHOTO_FINISH' | 'CELEBRATING';
 
-export type DrawerTab = 'participants' | 'winners' | 'celebration';
+export type DrawerTab = 'participants' | 'winners' | 'history' | 'celebration';
 
 export type AmbientEffectType = 'snow' | 'sparkles' | 'petals' | 'none';
 
@@ -58,6 +58,7 @@ export interface StageThemePreset {
 
 export interface CelebrationSettings {
   messageTemplate: string;
+  messageTemplateNoDept: string;
   congratsHeading: string;
   paletteId: string;
   themeId: string;
@@ -85,6 +86,25 @@ export interface ParsedSpreadsheetData {
   rows: string[][];
   detectedNameIndex: number;
   detectedDeptIndex: number;
+}
+
+export interface CustomEventPreset {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  includeLogo: boolean;
+  settings: Partial<CelebrationSettings>;
+}
+
+export interface RaffleSessionRecord {
+  id: string;
+  name: string;
+  institutionTitle: string;
+  eventHeading: string;
+  savedAt: string;
+  participants: Participant[];
+  winners: WinnerRecord[];
 }
 
 export const STAGE_THEME_PRESETS: StageThemePreset[] = [
@@ -219,31 +239,44 @@ export const WHEEL_PALETTE_PRESETS: WheelPalettePreset[] = [
   },
 ];
 
-export const CELEBRATION_MESSAGE_PRESETS: { label: string; template: string }[] = [
+export const CELEBRATION_MESSAGE_PRESETS: {
+  label: string;
+  template: string;
+  noDeptTemplate: string;
+}[] = [
   {
     label: 'Formal Event Gala',
     template:
       'Warmest congratulations, {name} from {department}! Please proceed to the stage to claim your prize.',
+    noDeptTemplate:
+      'Warmest congratulations, {name}! Please proceed to the stage to claim your prize.',
   },
   {
     label: 'Holiday & Christmas',
     template:
       'Warmest holiday congratulations, {name} from {department}! May this season bring you abundant joy, peace, and blessings.',
+    noDeptTemplate:
+      'Warmest holiday congratulations, {name}! May this season bring you abundant joy, peace, and blessings.',
   },
   {
     label: 'Excellence Tribute',
     template:
       'Congratulations, {name} ({department})! Thank you for your dedication, excellence, and contribution to our community.',
+    noDeptTemplate:
+      'Congratulations, {name}! Thank you for your dedication, excellence, and contribution to our community.',
   },
   {
     label: 'Grand Prize Fanfare',
     template:
       'What a radiant moment! Congratulations to our grand winner, {name} from {department}. Enjoy your well-deserved prize!',
+    noDeptTemplate:
+      'What a radiant moment! Congratulations to our grand winner, {name}. Enjoy your well-deserved prize!',
   },
 ];
 
 export const DEFAULT_CELEBRATION_SETTINGS: CelebrationSettings = {
   messageTemplate: CELEBRATION_MESSAGE_PRESETS[0].template,
+  messageTemplateNoDept: CELEBRATION_MESSAGE_PRESETS[0].noDeptTemplate,
   congratsHeading: 'Congratulations!',
   paletteId: 'crimson-gold-gala',
   themeId: 'crimson-velvet',
@@ -263,6 +296,24 @@ export const DEFAULT_CELEBRATION_SETTINGS: CelebrationSettings = {
   footerMotto: 'Celebrating Excellence, Community, and Shared Milestones',
   selectedIconId: DEFAULT_SAMPLE_ICON_ID,
   logoDataUrl: null,
+};
+
+export const UIC_PRELOAD_SETTINGS: Partial<CelebrationSettings> = {
+  institutionTitle: 'University of the Immaculate Conception',
+  eventHeading: 'Institutional Christmas Gathering 2026',
+  eventSubtitle: 'Faculty & Staff Christmas Celebration · Davao City',
+  congratsHeading: 'Congratulations!',
+  footerMotto: 'Celebrating Faith, Excellence and Service',
+  messageTemplate: CELEBRATION_MESSAGE_PRESETS[1].template,
+  messageTemplateNoDept: CELEBRATION_MESSAGE_PRESETS[1].noDeptTemplate,
+  themeId: 'crimson-velvet',
+  useCustomBackground: false,
+  customBgGlow: '#8C1D40',
+  customBgBase: '#12090E',
+  customPrimary: '#B51A3E',
+  paletteId: 'crimson-gold-gala',
+  ambientEffect: 'snow',
+  raceTheme: 'reindeer',
 };
 
 const SAMPLE_DEPARTMENTS: string[] = [

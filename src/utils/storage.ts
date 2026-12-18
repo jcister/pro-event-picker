@@ -104,10 +104,23 @@ export function loadSettings(): CelebrationSettings {
       parsed.paletteId ??
       DEFAULT_CELEBRATION_SETTINGS.paletteId;
 
+    const messageTemplate =
+      typeof parsed.messageTemplate === 'string' && parsed.messageTemplate.trim().length > 0
+        ? parsed.messageTemplate
+        : DEFAULT_CELEBRATION_SETTINGS.messageTemplate;
+
+    const messageTemplateNoDept =
+      typeof parsed.messageTemplateNoDept === 'string' &&
+      parsed.messageTemplateNoDept.trim().length > 0
+        ? parsed.messageTemplateNoDept
+        : rephraseTemplateWithoutDepartment(messageTemplate);
+
     return {
       ...DEFAULT_CELEBRATION_SETTINGS,
       ...parsed,
       paletteId,
+      messageTemplate,
+      messageTemplateNoDept,
     };
   } catch {
     return DEFAULT_CELEBRATION_SETTINGS;
@@ -185,13 +198,83 @@ export function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+const EMPTY_DEPARTMENT_TOKENS = new Set([
+  '',
+  '-',
+  '--',
+  '—',
+  'n/a',
+  'na',
+  'none',
+  'null',
+  'nil',
+  'general pool',
+  'no department',
+  'no team',
+  'unspecified',
+]);
+
+export function hasDepartmentValue(department?: string | null): boolean {
+  const normalized = (department ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return !EMPTY_DEPARTMENT_TOKENS.has(normalized);
+}
+
+/**
+ * Automatically rephrases a winner celebration template when a participant
+ * has no department or team, stripping prepositions, brackets, and punctuation cleanly.
+ */
+export function rephraseTemplateWithoutDepartment(template: string): string {
+  const cleaned = template
+    // Remove parenthesized or bracketed department phrases: ({department}), (from {department})
+    .replace(/\s*[([][ \t]*(?:(?:from|of|in|at|with|team|dept\.?)[ \t:]*)?\{department\}[ \t]*[)\]]/gi, '')
+    // Remove leading "From {department}," or "Representing {department},"
+    .replace(/(^|[.!?]\s*)(?:from|of|representing)\s+(?:the\s+)?\{department\}\s*[,:\-–—]?\s*/gi, '$1')
+    // Remove preposition + {department} phrases ("from {department}", "of the {department} team")
+    .replace(
+      /(?:\s*,\s*|\s+)(?:from|of|in|at|with|representing)\s+(?:the\s+)?\{department\}(?:\s+(?:team|department|dept\.?|unit|office|college|group|division))?/gi,
+      ''
+    )
+    // Remove separator + {department} (", {department}", " - {department}", " | {department}")
+    .replace(/\s*[,·|/\-–—]+\s*\{department\}/gi, '')
+    // Remove {department} + separator ("{department}, ", "{department} - ")
+    .replace(/\{department\}\s*[,·|/\-–—]+\s*/gi, '')
+    // Remove any remaining bare {department} token
+    .replace(/\{department\}/gi, '')
+    // Clean spacing and punctuation collisions
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\s+([,!?;:.])/g, '$1')
+    .replace(/([,;:])\s*([.!?])/g, '$2')
+    .replace(/^\s*[,;:\-–—·|/]+\s*/, '')
+    .trim();
+
+  if (!cleaned) {
+    return 'Congratulations, {name}! Enjoy your well-deserved prize!';
+  }
+
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
 export function interpolateCelebrationMessage(
   template: string,
   name: string,
-  department: string
+  department: string,
+  noDeptTemplate?: string
 ): string {
-  const safeDept = department.trim() || 'General Pool';
+  const cleanName = name.trim();
+  const cleanDept = department.trim();
+
+  if (!hasDepartmentValue(cleanDept)) {
+    const candidate =
+      noDeptTemplate && noDeptTemplate.trim().length > 0
+        ? noDeptTemplate
+        : rephraseTemplateWithoutDepartment(template);
+    const resolvedTemplate = /\{department\}/i.test(candidate)
+      ? rephraseTemplateWithoutDepartment(candidate)
+      : candidate;
+    return resolvedTemplate.replace(/\{name\}/gi, cleanName);
+  }
+
   return template
-    .replace(/\{name\}/gi, name.trim())
-    .replace(/\{department\}/gi, safeDept);
+    .replace(/\{name\}/gi, cleanName)
+    .replace(/\{department\}/gi, cleanDept);
 }
