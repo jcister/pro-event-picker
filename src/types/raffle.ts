@@ -290,30 +290,12 @@ export const DEFAULT_CELEBRATION_SETTINGS: CelebrationSettings = {
   volume: 0.72,
   ambientEffect: 'sparkles',
   raceTheme: 'reindeer',
-  institutionTitle: 'Grand Institutional Gala',
+  institutionTitle: 'Grand Celebration Gala',
   eventHeading: 'Annual Raffle Draw',
   eventSubtitle: 'Live Prize Draw & Celebration Stage',
   footerMotto: 'Celebrating Excellence, Community, and Shared Milestones',
   selectedIconId: DEFAULT_SAMPLE_ICON_ID,
   logoDataUrl: null,
-};
-
-export const UIC_PRELOAD_SETTINGS: Partial<CelebrationSettings> = {
-  institutionTitle: 'University of the Immaculate Conception',
-  eventHeading: 'Institutional Christmas Gathering 2026',
-  eventSubtitle: 'Faculty & Staff Christmas Celebration · Davao City',
-  congratsHeading: 'Congratulations!',
-  footerMotto: 'Celebrating Faith, Excellence and Service',
-  messageTemplate: CELEBRATION_MESSAGE_PRESETS[1].template,
-  messageTemplateNoDept: CELEBRATION_MESSAGE_PRESETS[1].noDeptTemplate,
-  themeId: 'crimson-velvet',
-  useCustomBackground: false,
-  customBgGlow: '#8C1D40',
-  customBgBase: '#12090E',
-  customPrimary: '#B51A3E',
-  paletteId: 'crimson-gold-gala',
-  ambientEffect: 'snow',
-  raceTheme: 'reindeer',
 };
 
 const SAMPLE_DEPARTMENTS: string[] = [

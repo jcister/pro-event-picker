@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import {
   CelebrationSettings,
   CustomEventPreset,
-  UIC_PRELOAD_SETTINGS,
 } from '../types/raffle';
 import {
   exportAllPresetsToJson,
@@ -187,32 +186,6 @@ export function PresetLibrarySection({
           </div>
         </form>
       )}
-
-      {/* Built-in UIC Preset */}
-      <div className="p-3 rounded-xl bg-black/30 border border-white/12 flex items-center justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-[#FAF6F7] truncate">
-            University of the Immaculate Conception
-          </p>
-          <p className="text-[11px] text-[#C9AEB7] truncate mt-0.5">
-            Christmas Gathering 2026 · Built-in · Branding &amp; theme only
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            onApplySettings(UIC_PRELOAD_SETTINGS);
-            setError(null);
-            setNotice(
-              'Loaded UIC Christmas Gathering 2026 preset. Your logo and participant roster are unchanged.'
-            );
-          }}
-          className="px-3 py-1.5 rounded-lg gala-primary-btn text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0"
-        >
-          Preload UIC
-        </button>
-      </div>
 
       {/* User-Created Custom Presets */}
       {customPresets.length > 0 && (
