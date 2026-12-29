@@ -123,7 +123,7 @@ export function HistoryPanel({
       {/* Top Save Snapshot & Backup Controls */}
       <div className="p-4 border-b gala-hairline space-y-3">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-[#FAF6F7]">Save Raffle Snapshot</span>
+          <span className="font-semibold text-[var(--text-main)]">Save Raffle Snapshot</span>
           <span className="font-mono tabular-nums text-[11px] text-[#C9AEB7]">
             {activeParticipantCount}/{currentParticipants.length} entries · {currentWinners.length}{' '}
             {currentWinners.length === 1 ? 'winner' : 'winners'}
@@ -138,7 +138,7 @@ export function HistoryPanel({
             disabled={isBusy}
             placeholder={defaultSuggestedName()}
             aria-label="Raffle session archive name"
-            className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/50 focus:outline-none focus:border-[var(--stage-gold)]"
+            className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/50 focus:outline-none focus:border-[var(--stage-gold)]"
           />
 
           <div className="flex items-center gap-2">
@@ -155,7 +155,7 @@ export function HistoryPanel({
               type="button"
               onClick={() => importInputRef.current?.click()}
               title="Import saved sessions from a .json backup"
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-black/30 hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-black/30 hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               Import
@@ -166,7 +166,7 @@ export function HistoryPanel({
                 type="button"
                 onClick={() => exportAllSessionsToJson(sessions)}
                 title="Download all archived sessions as a portable .json backup"
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-black/30 hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-black/30 hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
                 Backup
@@ -185,7 +185,7 @@ export function HistoryPanel({
               type="button"
               onClick={() => setNotice(null)}
               aria-label="Dismiss history notice"
-              className="text-[#C9AEB7] hover:text-[#FAF6F7] shrink-0"
+              className="text-[#C9AEB7] hover:text-[var(--text-main)] shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -193,7 +193,7 @@ export function HistoryPanel({
         )}
 
         {error && (
-          <div className="p-2.5 rounded-lg bg-[#6E132B]/40 border border-[#F2A7BE]/30 flex items-center justify-between gap-2 text-[11px] text-[#FAF6F7]">
+          <div className="p-2.5 rounded-lg bg-[#6E132B]/40 border border-[#F2A7BE]/30 flex items-center justify-between gap-2 text-[11px] text-[var(--text-main)]">
             <span className="leading-snug">{error}</span>
             <button
               type="button"
@@ -211,7 +211,7 @@ export function HistoryPanel({
       <div className="flex-1 overflow-y-auto divide-y divide-white/[0.08] px-4">
         {sessions.length === 0 ? (
           <div className="py-14 text-center space-y-2">
-            <p className="font-serif text-lg text-[#FAF6F7]">No saved sessions yet</p>
+            <p className="font-serif text-lg text-[var(--text-main)]">No saved sessions yet</p>
             <p className="text-xs text-[#C9AEB7] max-w-[260px] mx-auto leading-relaxed">
               Archive your participant roster and winner history here for offline record-keeping,
               multi-day resumption, or JSON backups.
@@ -230,7 +230,7 @@ export function HistoryPanel({
               <div key={session.id} className="py-3.5 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#FAF6F7] truncate">{session.name}</p>
+                    <p className="text-xs font-semibold text-[var(--text-main)] truncate">{session.name}</p>
                     <p className="mt-0.5 text-[11px] font-mono tabular-nums text-[#C9AEB7] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                       <span>{formatDateTime(session.savedAt)}</span>
                       <span aria-hidden="true">·</span>
@@ -247,7 +247,7 @@ export function HistoryPanel({
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : session.id)}
                     aria-expanded={isExpanded}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors whitespace-nowrap shrink-0"
                   >
                     {isExpanded ? (
                       <>
@@ -299,7 +299,7 @@ export function HistoryPanel({
                                 className={
                                   w.status === 'absent_voided'
                                     ? 'text-[#C9AEB7] line-through'
-                                    : 'text-[#FAF6F7] font-medium'
+                                    : 'text-[var(--text-main)] font-medium'
                                 }
                               >
                                 {w.name}
@@ -318,7 +318,7 @@ export function HistoryPanel({
                 {/* Inline Restore / Delete Confirmation or Action Row */}
                 {confirmRestoreId === session.id ? (
                   <div className="p-2 rounded-lg bg-black/45 border border-[var(--stage-gold)]/35 flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-[#FAF6F7]">Replace current roster &amp; winners?</span>
+                    <span className="text-[var(--text-main)]">Replace current roster &amp; winners?</span>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
@@ -345,7 +345,7 @@ export function HistoryPanel({
                   </div>
                 ) : confirmDeleteId === session.id ? (
                   <div className="p-2 rounded-lg bg-black/45 border border-[var(--stage-accent-soft)]/35 flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-[#FAF6F7]">Delete this saved session?</span>
+                    <span className="text-[var(--text-main)]">Delete this saved session?</span>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
@@ -388,14 +388,14 @@ export function HistoryPanel({
                           <button
                             type="button"
                             onClick={() => exportWinnersToExcel(session.winners, session.name)}
-                            className="text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap"
+                            className="text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap"
                           >
                             Excel
                           </button>
                           <button
                             type="button"
                             onClick={() => exportWinnersToCSV(session.winners, session.name)}
-                            className="text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap"
+                            className="text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap"
                           >
                             CSV
                           </button>
@@ -405,7 +405,7 @@ export function HistoryPanel({
                         type="button"
                         onClick={() => exportSessionToJson(session)}
                         title="Export full session (participants & winners) as .json"
-                        className="inline-flex items-center gap-1 text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap"
                       >
                         <FileJson className="w-3 h-3" />
                         JSON

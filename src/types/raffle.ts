@@ -8,7 +8,8 @@ export type DrawerTab = 'participants' | 'winners' | 'history' | 'celebration';
 
 export type AmbientEffectType = 'snow' | 'sparkles' | 'petals' | 'none';
 
-export type RaceThemeType = 'reindeer' | 'ducks' | 'comets';
+/** 'comets' is legacy (migrated to 'cars' when settings load) */
+export type RaceThemeType = 'reindeer' | 'ducks' | 'cars' | 'marbles' | 'comets';
 
 export type RaceCameraMode = 'broadcast' | 'follow' | 'aerial' | 'finish';
 
@@ -44,6 +45,7 @@ export interface StageThemePreset {
   id: string;
   name: string;
   description: string;
+  isLight?: boolean;
   bgGlow: string;
   bgMid: string;
   bgBase: string;
@@ -52,6 +54,8 @@ export interface StageThemePreset {
   primaryHover: string;
   accentSoft: string;
   gold: string;
+  textMain?: string;
+  textMuted?: string;
   confettiColors: string[];
   recommendedPaletteId: string;
 }
@@ -66,6 +70,14 @@ export interface CelebrationSettings {
   customBgGlow: string;
   customBgBase: string;
   customPrimary: string;
+  winnerCount: number;
+  fontHeading: string;
+  fontBody: string;
+  fontScript: string;
+  textColor: string;
+  textScale: number;
+  /** Configurable label for the secondary participant field (e.g. 'Department', 'Section', 'Table', 'Team', or '' to hide) */
+  departmentLabel: string;
   spinDurationSeconds: number;
   raceDurationSeconds: number;
   soundEnabled: boolean;
@@ -198,6 +210,76 @@ export const STAGE_THEME_PRESETS: StageThemePreset[] = [
     confettiColors: ['#F2CA74', '#F8C49B', '#C24A22', '#E5C17B', '#FAF6F7', '#E07A48'],
     recommendedPaletteId: 'autumn-amber',
   },
+  {
+    id: 'classroom-bright',
+    name: 'Classroom Bright (Light)',
+    description: 'High-visibility crisp white and sky blue for bright classroom projectors.',
+    isLight: true,
+    bgGlow: '#DBEAFE',
+    bgMid: '#EFF6FF',
+    bgBase: '#F8FAFC',
+    surface: '#FFFFFF',
+    primary: '#2563EB',
+    primaryHover: '#1D4ED8',
+    accentSoft: '#1E40AF',
+    gold: '#B45309',
+    textMain: '#0F172A',
+    textMuted: '#475569',
+    confettiColors: ['#2563EB', '#16A34A', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6'],
+    recommendedPaletteId: 'classroom-vivid',
+  },
+  {
+    id: 'birthday-pastel',
+    name: 'Birthday & Party (Light)',
+    description: 'Warm cream, rose, and sunny gold for birthdays, showers, and casual parties.',
+    isLight: true,
+    bgGlow: '#FDE68A',
+    bgMid: '#FFF1F2',
+    bgBase: '#FFFDF7',
+    surface: '#FFFFFF',
+    primary: '#E11D48',
+    primaryHover: '#BE123C',
+    accentSoft: '#9D174D',
+    gold: '#D97706',
+    textMain: '#1F1221',
+    textMuted: '#6B4C6E',
+    confettiColors: ['#EC4899', '#F59E0B', '#8B5CF6', '#10B981', '#06B6D4', '#F43F5E'],
+    recommendedPaletteId: 'party-pop',
+  },
+  {
+    id: 'minimal-light',
+    name: 'Minimal Daylight (Light)',
+    description: 'Clean neutral off-white with crisp indigo accents for workshops and meetings.',
+    isLight: true,
+    bgGlow: '#E0E7FF',
+    bgMid: '#F1F5F9',
+    bgBase: '#FFFFFF',
+    surface: '#F8FAFC',
+    primary: '#4F46E5',
+    primaryHover: '#4338CA',
+    accentSoft: '#3730A3',
+    gold: '#B45309',
+    textMain: '#111827',
+    textMuted: '#4B5563',
+    confettiColors: ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#6366F1'],
+    recommendedPaletteId: 'classroom-vivid',
+  },
+  {
+    id: 'neon-party',
+    name: 'Neon Arcade Party',
+    description: 'Electric violet, hot pink, and cyan glow for livestreams and night parties.',
+    isLight: false,
+    bgGlow: '#7C3AED',
+    bgMid: '#2E1065',
+    bgBase: '#090418',
+    surface: '#160B33',
+    primary: '#EC4899',
+    primaryHover: '#F472B6',
+    accentSoft: '#67E8F9',
+    gold: '#FDE047',
+    confettiColors: ['#EC4899', '#67E8F9', '#FDE047', '#A855F7', '#34D399', '#FAF6F7'],
+    recommendedPaletteId: 'party-pop',
+  },
 ];
 
 export const WHEEL_PALETTE_PRESETS: WheelPalettePreset[] = [
@@ -236,6 +318,18 @@ export const WHEEL_PALETTE_PRESETS: WheelPalettePreset[] = [
     name: 'Sunset Amber & Wine',
     description: 'Rich terracotta, spiced wine, honey gold, and warm espresso.',
     colors: ['#B8421D', '#2D140E', '#E3B258', '#6E2019', '#D97B48', '#441B14'],
+  },
+  {
+    id: 'classroom-vivid',
+    name: 'Classroom Vivid',
+    description: 'Bright, distinct primary colors easy to read from the back of the room.',
+    colors: ['#2563EB', '#16A34A', '#EA580C', '#9333EA', '#0891B2', '#DC2626'],
+  },
+  {
+    id: 'party-pop',
+    name: 'Party Confetti Pop',
+    description: 'Playful pink, violet, amber, mint, and aqua for parties and giveaways.',
+    colors: ['#EC4899', '#8B5CF6', '#F59E0B', '#10B981', '#06B6D4', '#F43F5E'],
   },
 ];
 
@@ -284,6 +378,13 @@ export const DEFAULT_CELEBRATION_SETTINGS: CelebrationSettings = {
   customBgGlow: '#8C1D40',
   customBgBase: '#12090E',
   customPrimary: '#B51A3E',
+  winnerCount: 1,
+  fontHeading: 'playfair',
+  fontBody: 'jakarta',
+  fontScript: 'greatvibes',
+  textColor: '',
+  textScale: 1,
+  departmentLabel: 'Group / Team',
   spinDurationSeconds: 7,
   raceDurationSeconds: 9,
   soundEnabled: true,

@@ -121,6 +121,7 @@ export function loadSettings(): CelebrationSettings {
       paletteId,
       messageTemplate,
       messageTemplateNoDept,
+      raceTheme: parsed.raceTheme === 'comets' ? 'cars' : (parsed.raceTheme ?? DEFAULT_CELEBRATION_SETTINGS.raceTheme),
     };
   } catch {
     return DEFAULT_CELEBRATION_SETTINGS;

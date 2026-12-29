@@ -35,6 +35,8 @@ export interface RaceFrameSnapshot {
   leaderTags: ProjectedLeaderTag[];
   top3: { name: string; department: string }[];
   minimapDots: { progress: number; laneNorm: number; color: string; isLeader: boolean }[];
+  finishedCount?: number;
+  targetWinners?: number;
 }
 
 export interface RaceEngineConfig {
@@ -45,6 +47,22 @@ export interface RaceEngineConfig {
   bgBase: string;
   bgMid: string;
   accentSoft: string;
+  /** Backdrop style for curved-track themes (cars / marbles) */
+  scenery?: string;
+}
+
+/** Common surface shared by the classic straight-course engine and the winding-track engine. */
+export interface RaceEngineLike {
+  setParticipants(p: Participant[]): void;
+  updateConfig(c: RaceEngineConfig): void;
+  setCameraMode(m: RaceCameraMode): void;
+  startRace(durationSeconds: number): boolean;
+  resetTrack(): void;
+  resize(w: number, h: number): void;
+  setQuality(m: RaceQualityMode): void;
+  setPlacementCount(n: number): void;
+  setSpeedMultiplier(mult: number): void;
+  dispose(): void;
 }
 
 interface RacerSim {
@@ -94,7 +112,20 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-export class Race3DEngine {
+export type RaceQualityMode = 'auto' | 'high' | 'balanced' | 'low';
+
+export class Race3DEngine implements RaceEngineLike {
+  private onRaceFinishedCb?: (ranking: Participant[]) => void;
+  public setPlacementCount(_n: number): void {}
+  public setSpeedMultiplier(_mult: number): void {}
+  private qualityMode: RaceQualityMode = 'auto';
+  private maxPixelRatio = 2;
+  private pixelRatio = 1;
+  private frameEma = 16.7;
+  private lastAdaptAt = 0;
+  private lastDownAt = 0;
+  private lastRenderAt = 0;
+  private lastRawNow = 0;
   private container: HTMLDivElement;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
@@ -143,8 +174,10 @@ export class Race3DEngine {
       onFrameHud: (snap: RaceFrameSnapshot) => void;
       onPhotoFinish: () => void;
       onWinnerSelected: (winner: Participant) => void;
+      onRaceFinished?: (ranking: Participant[]) => void;
     }
   ) {
+    this.onRaceFinishedCb = callbacks.onRaceFinished;
     this.container = container;
     this.config = initialConfig;
     this.onFrameHud = callbacks.onFrameHud;
@@ -164,7 +197,9 @@ export class Race3DEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.maxPixelRatio = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    this.pixelRatio = this.maxPixelRatio;
+    this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(this.viewportWidth, this.viewportHeight);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -742,7 +777,40 @@ export class Race3DEngine {
     this.viewportHeight = Math.max(300, Math.floor(height));
     this.camera.aspect = this.viewportWidth / this.viewportHeight;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(this.viewportWidth, this.viewportHeight);
+    this.renderer.setSize(this.viewportWidth, this.viewportHeight, false);
+  }
+
+  /** Quality presets. 'auto' adapts resolution live from measured frame time. */
+  public setQuality(mode: RaceQualityMode): void {
+    this.qualityMode = mode;
+    const dpr = window.devicePixelRatio || 1;
+    if (mode === 'high') this.maxPixelRatio = Math.min(dpr, 2);
+    else if (mode === 'balanced') this.maxPixelRatio = Math.min(dpr, 1.25);
+    else if (mode === 'low') this.maxPixelRatio = 0.75;
+    else this.maxPixelRatio = this.isSoftwareGl ? 1 : Math.min(dpr, 2);
+    if (this.keyLight && !this.isSoftwareGl) this.keyLight.castShadow = mode !== 'low';
+    this.setPixelRatioSafe(this.maxPixelRatio);
+  }
+
+  private setPixelRatioSafe(pr: number): void {
+    const next = Math.max(0.6, Math.min(this.maxPixelRatio, pr));
+    if (Math.abs(next - this.pixelRatio) < 0.01) return;
+    this.pixelRatio = next;
+    this.renderer.setPixelRatio(next);
+    this.renderer.setSize(this.viewportWidth, this.viewportHeight, false);
+  }
+
+  private adaptResolution(rawMs: number, now: number): void {
+    if (this.qualityMode !== 'auto' || rawMs > 250) return;
+    this.frameEma = this.frameEma * 0.9 + rawMs * 0.1;
+    if (now - this.lastAdaptAt < 500) return;
+    this.lastAdaptAt = now;
+    if (this.frameEma > 24 && this.pixelRatio > 0.65) {
+      this.lastDownAt = now;
+      this.setPixelRatioSafe(this.pixelRatio * 0.8);
+    } else if (this.frameEma < 18 && now - this.lastDownAt > 4000 && this.pixelRatio < this.maxPixelRatio) {
+      this.setPixelRatioSafe(this.pixelRatio * 1.15);
+    }
   }
 
   private buildIdleLineup(): void {
@@ -1143,6 +1211,14 @@ export class Race3DEngine {
     if (this.disposed) return;
 
     const now = performance.now();
+    // Idle: render at ~30fps to save GPU/battery; race: full rate
+    if (!this.isRunning && now - this.lastRenderAt < 30 && this.lastRenderAt > 0) {
+      this.frameId = requestAnimationFrame(this.tick);
+      return;
+    }
+    this.lastRenderAt = now;
+    if (this.isRunning && this.lastRawNow > 0) this.adaptResolution(now - this.lastRawNow, now);
+    this.lastRawNow = this.isRunning ? now : 0;
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
     const timeSec = now / 1000;
@@ -1214,6 +1290,7 @@ export class Race3DEngine {
         this.isRunning = false;
         const winner = this.winnerParticipant;
         this.emitHudSnapshot(100);
+        this.onRaceFinishedCb?.(this.racerSims.slice().sort((a, b) => b.progress - a.progress).map((r) => r.participant));
         if (winner) {
           this.onWinnerSelectedCb(winner);
         }

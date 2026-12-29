@@ -56,7 +56,7 @@ export function SpreadsheetImportModal({
             </div>
             <h2
               id="import-modal-title"
-              className="mt-1 font-serif text-2xl text-[#FAF6F7] font-semibold"
+              className="mt-1 font-serif text-2xl text-[var(--text-main)] font-semibold"
             >
               Confirm Roster Mapping
             </h2>
@@ -70,7 +70,7 @@ export function SpreadsheetImportModal({
             type="button"
             onClick={onCancel}
             aria-label="Close import modal"
-            className="p-2 rounded-lg text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors"
+            className="p-2 rounded-lg text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -82,7 +82,7 @@ export function SpreadsheetImportModal({
             <div>
               <label
                 htmlFor="name-column-select"
-                className="block text-xs font-medium text-[#FAF6F7] mb-1.5"
+                className="block text-xs font-medium text-[var(--text-main)] mb-1.5"
               >
                 Name Column (Row 1 Header)
               </label>
@@ -90,7 +90,7 @@ export function SpreadsheetImportModal({
                 id="name-column-select"
                 value={nameCol}
                 onChange={(e) => setNameCol(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-lg bg-[#12090E] border border-[#F2A7BE]/20 text-sm text-[#FAF6F7] focus:outline-none focus:border-[#E5C17B]"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#12090E] border border-[#F2A7BE]/20 text-sm text-[var(--text-main)] focus:outline-none focus:border-[#E5C17B]"
               >
                 {data.headers.map((header, idx) => (
                   <option key={`${header}-${idx}`} value={idx}>
@@ -104,7 +104,7 @@ export function SpreadsheetImportModal({
             <div>
               <label
                 htmlFor="dept-column-select"
-                className="block text-xs font-medium text-[#FAF6F7] mb-1.5"
+                className="block text-xs font-medium text-[var(--text-main)] mb-1.5"
               >
                 Department / College Column
               </label>
@@ -112,7 +112,7 @@ export function SpreadsheetImportModal({
                 id="dept-column-select"
                 value={deptCol}
                 onChange={(e) => setDeptCol(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-lg bg-[#12090E] border border-[#F2A7BE]/20 text-sm text-[#FAF6F7] focus:outline-none focus:border-[#E5C17B]"
+                className="w-full px-3 py-2.5 rounded-lg bg-[#12090E] border border-[#F2A7BE]/20 text-sm text-[var(--text-main)] focus:outline-none focus:border-[#E5C17B]"
               >
                 <option value={-1}>None — Leave blank</option>
                 {data.headers.map((header, idx) => (
@@ -129,7 +129,7 @@ export function SpreadsheetImportModal({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="text-xs text-[#C9AEB7]">
               Current active pool has{' '}
-              <span className="font-mono tabular-nums text-[#FAF6F7]">
+              <span className="font-mono tabular-nums text-[var(--text-main)]">
                 {existingParticipants.length}
               </span>{' '}
               {existingParticipants.length === 1 ? 'entry' : 'entries'}.
@@ -142,7 +142,7 @@ export function SpreadsheetImportModal({
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   importMode === 'replace'
                     ? 'gala-primary-btn'
-                    : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                    : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
                 }`}
               >
                 Replace Roster
@@ -153,7 +153,7 @@ export function SpreadsheetImportModal({
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   importMode === 'append'
                     ? 'gala-primary-btn'
-                    : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                    : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
                 }`}
               >
                 Append to Roster
@@ -168,7 +168,7 @@ export function SpreadsheetImportModal({
                 <div className="flex items-start gap-2.5 min-w-0">
                   <AlertTriangle className="w-4 h-4 text-[#E5C17B] shrink-0 mt-0.5" />
                   <div className="text-xs space-y-0.5">
-                    <p className="font-semibold text-[#FAF6F7]">
+                    <p className="font-semibold text-[var(--text-main)]">
                       {duplicateAnalysis.duplicates.length}{' '}
                       {duplicateAnalysis.duplicates.length === 1
                         ? 'duplicate name detected'
@@ -189,7 +189,7 @@ export function SpreadsheetImportModal({
                   </div>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs text-[#FAF6F7] cursor-pointer select-none shrink-0">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--text-main)] cursor-pointer select-none shrink-0">
                   <input
                     type="checkbox"
                     checked={skipDuplicates}
@@ -228,7 +228,7 @@ export function SpreadsheetImportModal({
                         className="px-3 py-2 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <span className="text-[#FAF6F7] font-medium">{dup.name}</span>
+                          <span className="text-[var(--text-main)] font-medium">{dup.name}</span>
                           {dup.department && (
                             <span className="text-[#C9AEB7] ml-2">· {dup.department}</span>
                           )}
@@ -282,7 +282,7 @@ export function SpreadsheetImportModal({
                         <td className="py-2 px-4 font-mono tabular-nums text-xs text-[#C9AEB7]">
                           {idx + 1}
                         </td>
-                        <td className="py-2 px-4 text-[#FAF6F7] font-medium">{entry.name}</td>
+                        <td className="py-2 px-4 text-[var(--text-main)] font-medium">{entry.name}</td>
                         <td className="py-2 px-4 text-[#C9AEB7]">
                           {entry.department || <span className="text-[#C9AEB7]/45">—</span>}
                         </td>
@@ -300,7 +300,7 @@ export function SpreadsheetImportModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 rounded-lg text-sm font-medium text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors whitespace-nowrap"
+            className="px-4 py-2.5 rounded-lg text-sm font-medium text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors whitespace-nowrap"
           >
             Cancel
           </button>

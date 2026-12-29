@@ -234,7 +234,7 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
           ctx.fill();
 
           ctx.fillStyle = '#C9AEB7';
-          ctx.font = '500 15px "Plus Jakarta Sans", sans-serif';
+          ctx.font = `500 15px ${cssFont('--font-sans')}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('Add or import participants to spin', cx, cy + hubRadius + 40);
@@ -318,7 +318,7 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
               ctx.rotate(midAngle);
 
               ctx.fillStyle = ink;
-              ctx.font = `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+              ctx.font = `600 ${fontSize}px ${cssFont('--font-sans')}`;
               ctx.textAlign = 'right';
               ctx.textBaseline = 'middle';
 
@@ -326,7 +326,7 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
               ctx.fillText(label, textOuterR, count <= 14 ? -5 : 0);
 
               if (count <= 14 && participants[i].department) {
-                ctx.font = `400 ${Math.max(9.5, fontSize - 3.5)}px "Plus Jakarta Sans", sans-serif`;
+                ctx.font = `400 ${Math.max(9.5, fontSize - 3.5)}px ${cssFont('--font-sans')}`;
                 ctx.fillStyle = ink === '#FAF6F7' ? 'rgba(250, 246, 247, 0.72)' : 'rgba(27, 13, 20, 0.68)';
                 const deptLabel = truncateTextToFit(ctx, participants[i].department, maxTextWidth - 8);
                 ctx.fillText(deptLabel, textOuterR, 9);
@@ -422,7 +422,7 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
           ctx.restore();
         } else {
           ctx.fillStyle = primaryColor;
-          ctx.font = '700 22px "Playfair Display", Georgia, serif';
+          ctx.font = `700 22px ${cssFont('--font-serif')}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('★', cx, cy);
@@ -671,7 +671,7 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
         >
           {highlightedEntry ? (
             <>
-              <p className="w-full font-serif text-2xl sm:text-3xl lg:text-3xl xl:text-4xl font-bold leading-tight text-[#FAF6F7] tracking-tight truncate drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+              <p className="w-full font-serif text-2xl sm:text-3xl lg:text-3xl xl:text-4xl font-bold leading-tight text-[var(--text-main)] tracking-tight truncate drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
                 {highlightedEntry.name}
               </p>
               <p
@@ -691,3 +691,7 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
     );
   }
 );
+
+function cssFont(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'sans-serif';
+}

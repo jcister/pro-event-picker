@@ -1,3 +1,4 @@
+import { TypographyControls } from './TypographyControls';
 import {
   AlertTriangle,
   Archive,
@@ -38,6 +39,7 @@ import {
   WinnerRecord,
 } from '../types/raffle';
 import { holidayAudio } from '../utils/audio';
+import { DEPARTMENT_LABEL_PRESETS, OCCASION_TEMPLATES } from '../utils/occasions';
 import { SAMPLE_ICON_PRESETS, getSampleIconUrl } from '../utils/sampleIcons';
 import {
   downloadSampleRosterTemplate,
@@ -55,7 +57,7 @@ import {
 import { HistoryPanel } from './HistoryPanel';
 import { PresetLibrarySection } from './PresetLibrarySection';
 
-type CustomizeSubTab = 'branding' | 'theme' | 'message';
+type CustomizeSubTab = 'branding' | 'theme' | 'message' | 'pacing';
 
 interface ManagementDrawerProps {
   activeTab: DrawerTab;
@@ -89,6 +91,7 @@ interface ManagementDrawerProps {
   onDeleteSessionRecord: (id: string) => Promise<void>;
   onImportSessionRecords: (sessions: RaffleSessionRecord[]) => Promise<void>;
   onUpdateSettings: (patch: Partial<CelebrationSettings>) => void;
+  onOpenOnboarding?: () => void;
 }
 
 const AMBIENT_EFFECT_OPTIONS: { id: AmbientEffectType; label: string }[] = [
@@ -101,7 +104,8 @@ const AMBIENT_EFFECT_OPTIONS: { id: AmbientEffectType; label: string }[] = [
 const RACE_STYLE_OPTIONS: { id: RaceThemeType; label: string; hint: string }[] = [
   { id: 'reindeer', label: '3D Reindeer', hint: 'Snowy village' },
   { id: 'ducks', label: '3D Ducks', hint: 'River canal' },
-  { id: 'comets', label: '3D Starlight', hint: 'Gala avenue' },
+  { id: 'cars', label: '3D Car Race', hint: 'Winding circuit' },
+  { id: 'marbles', label: '3D Marble Run', hint: 'Downhill track' },
 ];
 
 export function ManagementDrawer({
@@ -136,7 +140,10 @@ export function ManagementDrawer({
   onDeleteSessionRecord,
   onImportSessionRecords,
   onUpdateSettings,
+  onOpenOnboarding,
 }: ManagementDrawerProps) {
+  const deptLabel = (settings.departmentLabel ?? 'Group / Team').trim();
+  const showDeptField = deptLabel.length > 0;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -427,7 +434,7 @@ export function ManagementDrawer({
             className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'participants'
                 ? 'gala-primary-btn shadow-sm'
-                : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
             }`}
           >
             Entries ({activeCount})
@@ -438,7 +445,7 @@ export function ManagementDrawer({
             className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'winners'
                 ? 'gala-primary-btn shadow-sm'
-                : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
             }`}
           >
             Winners ({winners.length})
@@ -449,7 +456,7 @@ export function ManagementDrawer({
             className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'history'
                 ? 'gala-primary-btn shadow-sm'
-                : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
             }`}
           >
             History ({sessionHistory.length})
@@ -460,7 +467,7 @@ export function ManagementDrawer({
             className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'celebration'
                 ? 'gala-primary-btn shadow-sm'
-                : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
             }`}
           >
             Customize
@@ -492,7 +499,7 @@ export function ManagementDrawer({
                 type="button"
                 disabled={isBusy}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-[var(--stage-gold)]/35 text-xs font-semibold text-[#FAF6F7] transition-colors whitespace-nowrap disabled:opacity-45"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-[var(--stage-gold)]/35 text-xs font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap disabled:opacity-45"
               >
                 <Upload className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
                 Import Excel / CSV
@@ -502,7 +509,7 @@ export function ManagementDrawer({
                 type="button"
                 onClick={() => downloadSampleRosterTemplate(settings.eventHeading)}
                 title="Download sample Excel template with Name and Department headers"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-black/30 hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-black/30 hover:bg-white/[0.08] border border-white/12 text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap shrink-0"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 Template
@@ -510,7 +517,7 @@ export function ManagementDrawer({
             </div>
 
             {importError && (
-              <div className="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-[#6E132B]/40 border border-[#F2A7BE]/30 text-xs text-[#FAF6F7]">
+              <div className="flex items-start justify-between gap-2 p-2.5 rounded-lg bg-[#6E132B]/40 border border-[#F2A7BE]/30 text-xs text-[var(--text-main)]">
                 <span>{importError}</span>
                 <button
                   type="button"
@@ -525,7 +532,7 @@ export function ManagementDrawer({
 
             {/* Manual Add Entry Form */}
             <form onSubmit={handleManualSubmit} className="space-y-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className={`grid grid-cols-1 ${showDeptField ? 'sm:grid-cols-2' : ''} gap-2`}>
                 <input
                   type="text"
                   value={newName}
@@ -536,17 +543,19 @@ export function ManagementDrawer({
                   disabled={isBusy}
                   placeholder="Participant full name"
                   aria-label="Participant name"
-                  className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/14 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
+                  className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/14 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
                 />
-                <input
-                  type="text"
-                  value={newDepartment}
-                  onChange={(e) => setNewDepartment(e.target.value)}
-                  disabled={isBusy}
-                  placeholder="Group / Team (optional)"
-                  aria-label="Participant group or team"
-                  className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/14 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
-                />
+                {showDeptField && (
+                  <input
+                    type="text"
+                    value={newDepartment}
+                    onChange={(e) => setNewDepartment(e.target.value)}
+                    disabled={isBusy}
+                    placeholder={`${deptLabel} (optional)`}
+                    aria-label={`Participant ${deptLabel}`}
+                    className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/14 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
+                  />
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-2">
@@ -563,7 +572,7 @@ export function ManagementDrawer({
                   type="button"
                   disabled={isBusy}
                   onClick={() => setShowBulkPaste((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors whitespace-nowrap"
                 >
                   <ListPlus className="w-3.5 h-3.5" />
                   {showBulkPaste ? 'Hide Bulk Paste' : 'Bulk Paste'}
@@ -576,7 +585,7 @@ export function ManagementDrawer({
                 <div className="flex items-start gap-2 min-w-0">
                   <AlertTriangle className="w-3.5 h-3.5 text-[var(--stage-gold)] shrink-0 mt-0.5" />
                   <div className="space-y-1.5">
-                    <p className="text-[#FAF6F7]">
+                    <p className="text-[var(--text-main)]">
                       <span className="font-semibold">{duplicateManualPending.name}</span> is already in the roster.
                     </p>
                     <div className="flex items-center gap-3">
@@ -621,13 +630,13 @@ export function ManagementDrawer({
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
                   placeholder={'One entry per line (Name, Group / Team):\nAlex Rivera, Blue Team\nSam Taylor, VIP Guests'}
-                  className="w-full p-2.5 rounded-lg bg-black/35 border border-white/16 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/50 focus:outline-none focus:border-[var(--stage-gold)]"
+                  className="w-full p-2.5 rounded-lg bg-black/35 border border-white/16 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/50 focus:outline-none focus:border-[var(--stage-gold)]"
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowBulkPaste(false)}
-                    className="px-3 py-1.5 text-xs text-[#C9AEB7] hover:text-[#FAF6F7]"
+                    className="px-3 py-1.5 text-xs text-[#C9AEB7] hover:text-[var(--text-main)]"
                   >
                     Cancel
                   </button>
@@ -654,7 +663,7 @@ export function ManagementDrawer({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search roster…"
                 aria-label="Search participants"
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-black/35 border border-white/14 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-black/35 border border-white/14 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
               />
             </div>
 
@@ -662,7 +671,7 @@ export function ManagementDrawer({
               value={selectedDeptFilter}
               onChange={(e) => setSelectedDeptFilter(e.target.value)}
               aria-label="Filter by group or team"
-              className="max-w-[140px] px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/14 text-xs text-[#FAF6F7] focus:outline-none focus:border-[var(--stage-gold)]"
+              className="max-w-[140px] px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/14 text-xs text-[var(--text-main)] focus:outline-none focus:border-[var(--stage-gold)]"
             >
               <option value="ALL">All Groups</option>
               {departments.map((dept) => (
@@ -677,7 +686,7 @@ export function ManagementDrawer({
           <div className="flex-1 overflow-y-auto divide-y divide-white/[0.06] px-2">
             {filteredParticipants.length === 0 ? (
               <div className="py-12 px-4 text-center space-y-2">
-                <p className="text-sm text-[#FAF6F7] font-medium">No matching participants</p>
+                <p className="text-sm text-[var(--text-main)] font-medium">No matching participants</p>
                 <p className="text-xs text-[#C9AEB7]">
                   Import an Excel/CSV file, add entries manually, or clear your filter.
                 </p>
@@ -701,13 +710,15 @@ export function ManagementDrawer({
                           type="text"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
-                          className="w-full px-2 py-1 rounded bg-black/45 border border-[var(--stage-gold)]/50 text-xs text-[#FAF6F7]"
+                          className="w-full px-2 py-1 rounded bg-black/45 border border-[var(--stage-gold)]/50 text-xs text-[var(--text-main)]"
                         />
                         <div className="flex items-center gap-1.5">
                           <input
                             type="text"
                             value={editDept}
                             onChange={(e) => setEditDept(e.target.value)}
+                            placeholder={deptLabel || 'Group / Team'}
+                            aria-label={`Edit ${deptLabel || 'Group'}`}
                             className="flex-1 px-2 py-1 rounded bg-black/45 border border-white/15 text-xs text-[#C9AEB7]"
                           />
                           <button
@@ -750,7 +761,7 @@ export function ManagementDrawer({
                           </label>
 
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-[#FAF6F7] truncate">
+                            <p className="text-xs font-medium text-[var(--text-main)] truncate">
                               {p.name}
                             </p>
                             {hasDepartmentValue(p.department) && (
@@ -770,7 +781,7 @@ export function ManagementDrawer({
                             }
                             title={p.active ? 'Temporarily exclude from draw' : 'Include in draw'}
                             aria-label={p.active ? `Exclude ${p.name}` : `Include ${p.name}`}
-                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors disabled:opacity-35"
+                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors disabled:opacity-35"
                           >
                             {p.active ? (
                               <Eye className="w-3.5 h-3.5" />
@@ -784,7 +795,7 @@ export function ManagementDrawer({
                             onClick={() => startEdit(p)}
                             title="Edit entry"
                             aria-label={`Edit ${p.name}`}
-                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors disabled:opacity-35"
+                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors disabled:opacity-35"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -816,7 +827,7 @@ export function ManagementDrawer({
                 setConfirmClearRoster(false);
                 onRestoreSampleRoster();
               }}
-              className="inline-flex items-center gap-1.5 text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap disabled:opacity-40"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Load Sample (5)
@@ -881,7 +892,7 @@ export function ManagementDrawer({
                 type="button"
                 disabled={winners.length === 0}
                 onClick={() => exportWinnersToCSV(winners, settings.eventHeading)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-[var(--stage-gold)]/30 disabled:opacity-35 text-xs font-semibold text-[#FAF6F7] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-[var(--stage-gold)]/30 disabled:opacity-35 text-xs font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
                 Export CSV
@@ -892,7 +903,7 @@ export function ManagementDrawer({
           <div className="flex-1 overflow-y-auto divide-y divide-white/[0.08] px-4">
             {winners.length === 0 ? (
               <div className="py-14 text-center space-y-2">
-                <p className="font-serif text-lg text-[#FAF6F7]">No winners drawn yet</p>
+                <p className="font-serif text-lg text-[var(--text-main)]">No winners drawn yet</p>
                 <p className="text-xs text-[#C9AEB7] max-w-[240px] mx-auto leading-relaxed">
                   Spin the wheel or launch a race to record winners and export spreadsheets here.
                 </p>
@@ -916,9 +927,7 @@ export function ManagementDrawer({
                               ? 'Wheel'
                               : settings.raceTheme === 'ducks'
                                 ? '3D Duck Race'
-                                : settings.raceTheme === 'comets'
-                                  ? '3D Starlight Race'
-                                  : '3D Reindeer Race'}
+                                : settings.raceTheme === 'cars' || settings.raceTheme === 'comets' ? '3D Car Race' : settings.raceTheme === 'marbles' ? '3D Marble Race' : '3D Reindeer Race'}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span className="text-[#C9AEB7]">
@@ -936,7 +945,7 @@ export function ManagementDrawer({
                         </div>
                         <p
                           className={`mt-1 text-sm font-semibold truncate ${
-                            isVoided ? 'text-[#C9AEB7] line-through' : 'text-[#FAF6F7]'
+                            isVoided ? 'text-[#C9AEB7] line-through' : 'text-[var(--text-main)]'
                           }`}
                         >
                           {w.name}
@@ -968,7 +977,7 @@ export function ManagementDrawer({
                           type="button"
                           disabled={isBusy}
                           onClick={() => onToggleWinnerVoidStatus(w.id)}
-                          className="text-[#C9AEB7] hover:text-[#FAF6F7] font-medium transition-colors whitespace-nowrap disabled:opacity-40"
+                          className="text-[#C9AEB7] hover:text-[var(--text-main)] font-medium transition-colors whitespace-nowrap disabled:opacity-40"
                         >
                           {isVoided ? 'Restore Confirmed' : 'Mark Absent / Void'}
                         </button>
@@ -1065,44 +1074,57 @@ export function ManagementDrawer({
         <div className="flex-1 flex flex-col min-h-0">
           {/* Sub-navigation bar */}
           <div className="px-4 pt-3 pb-2.5 border-b gala-hairline">
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1">
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('branding')}
-                className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
                   customizeSubTab === 'branding'
-                    ? 'bg-white/12 text-[#FAF6F7] border border-[var(--stage-gold)]/45'
-                    : 'text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/[0.04] border border-transparent'
+                    ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
+                    : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
                 }`}
               >
-                <Type className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
+                <Type className="w-3 h-3 text-[var(--stage-gold)] shrink-0" />
                 Branding
               </button>
 
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('theme')}
-                className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
                   customizeSubTab === 'theme'
-                    ? 'bg-white/12 text-[#FAF6F7] border border-[var(--stage-gold)]/45'
-                    : 'text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/[0.04] border border-transparent'
+                    ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
+                    : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
                 }`}
               >
-                <Palette className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
+                <Palette className="w-3 h-3 text-[var(--stage-gold)] shrink-0" />
                 Theme
               </button>
 
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('message')}
-                className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
                   customizeSubTab === 'message'
-                    ? 'bg-white/12 text-[#FAF6F7] border border-[var(--stage-gold)]/45'
-                    : 'text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/[0.04] border border-transparent'
+                    ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
+                    : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
+                <Sparkles className="w-3 h-3 text-[var(--stage-gold)] shrink-0" />
                 Message
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCustomizeSubTab('pacing')}
+                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                  customizeSubTab === 'pacing'
+                    ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
+                    : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
+                }`}
+              >
+                <Volume2 className="w-3 h-3 text-[var(--stage-gold)] shrink-0" />
+                Pacing
               </button>
             </div>
           </div>
@@ -1111,6 +1133,95 @@ export function ManagementDrawer({
             {/* SUB-TAB A: BRANDING, TITLES & ICON PICKER */}
             {customizeSubTab === 'branding' && (
               <>
+                {/* One-click Occasion Templates */}
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-[var(--text-main)]">
+                        Quick Occasion Templates
+                      </p>
+                      <p className="text-[11px] text-[#C9AEB7]">
+                        One-click look, fonts, race &amp; labels for any event
+                      </p>
+                    </div>
+                    {onOpenOnboarding && (
+                      <button
+                        type="button"
+                        onClick={onOpenOnboarding}
+                        className="text-[11px] font-medium text-[var(--stage-gold)] hover:underline whitespace-nowrap"
+                      >
+                        Setup Wizard
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {OCCASION_TEMPLATES.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => onUpdateSettings(tpl.settings)}
+                        className="text-left p-2 rounded-xl border border-white/12 bg-black/25 hover:border-[var(--stage-gold)]/60 transition-colors"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[11px] font-semibold text-[var(--text-main)] truncate">
+                            {tpl.label}
+                          </span>
+                          <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-[#C9AEB7]">
+                            {tpl.badge}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-1">
+                          {tpl.swatch.map((hex, i) => (
+                            <span
+                              key={i}
+                              className="w-3 h-3 rounded-full border border-white/25"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <div className="h-px bg-white/10" />
+
+                {/* Configurable Secondary Field Label (Department / Section / Team / Table / Hidden) */}
+                <section className="space-y-2">
+                  <p className="text-xs font-semibold text-[var(--text-main)]">
+                    Participant Group Label
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {DEPARTMENT_LABEL_PRESETS.map((opt) => {
+                      const active = (settings.departmentLabel ?? 'Group / Team') === opt.value;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => onUpdateSettings({ departmentLabel: opt.value })}
+                          className={`px-2 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                            active
+                              ? 'gala-primary-btn border-transparent'
+                              : 'border-white/12 bg-black/25 text-[#C9AEB7] hover:text-[var(--text-main)]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <input
+                    type="text"
+                    value={settings.departmentLabel ?? ''}
+                    onChange={(e) => onUpdateSettings({ departmentLabel: e.target.value })}
+                    placeholder="Custom label (leave blank to hide)"
+                    aria-label="Custom participant group label"
+                    className="w-full px-3 py-1.5 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+                  />
+                </section>
+
+                <div className="h-px bg-white/10" />
+
                 <PresetLibrarySection
                   settings={settings}
                   customPresets={customPresets}
@@ -1125,7 +1236,7 @@ export function ManagementDrawer({
 
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[#FAF6F7]">
+                    <p className="text-xs font-semibold text-[var(--text-main)]">
                       Event &amp; Organization Titles
                     </p>
                     <button
@@ -1158,14 +1269,14 @@ export function ManagementDrawer({
                       value={settings.institutionTitle}
                       onChange={(e) => onUpdateSettings({ institutionTitle: e.target.value })}
                       placeholder="Organization, Event, or Host Name"
-                      className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+                      className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                   </div>
 
                   <div className="space-y-1">
                     <label
                       htmlFor="event-heading-input"
-                      className="block text-[11px] font-medium text-[#FAF6F7]"
+                      className="block text-[11px] font-medium text-[var(--text-main)]"
                     >
                       Main Stage Headline
                     </label>
@@ -1175,7 +1286,7 @@ export function ManagementDrawer({
                       value={settings.eventHeading}
                       onChange={(e) => onUpdateSettings({ eventHeading: e.target.value })}
                       placeholder="Prize Draw & Celebration"
-                      className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+                      className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                   </div>
 
@@ -1192,9 +1303,11 @@ export function ManagementDrawer({
                       value={settings.eventSubtitle}
                       onChange={(e) => onUpdateSettings({ eventSubtitle: e.target.value })}
                       placeholder="Live Prize Draw & Celebration Stage"
-                      className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+                      className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                   </div>
+
+                  <TypographyControls settings={settings} onUpdateSettings={onUpdateSettings} />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className="space-y-1">
@@ -1210,7 +1323,7 @@ export function ManagementDrawer({
                         value={settings.congratsHeading}
                         onChange={(e) => onUpdateSettings({ congratsHeading: e.target.value })}
                         placeholder="Congratulations!"
-                        className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+                        className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                       />
                     </div>
                     <div className="space-y-1">
@@ -1226,7 +1339,7 @@ export function ManagementDrawer({
                         value={settings.footerMotto}
                         onChange={(e) => onUpdateSettings({ footerMotto: e.target.value })}
                         placeholder="Celebrating Excellence & Community"
-                        className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+                        className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                       />
                     </div>
                   </div>
@@ -1237,7 +1350,7 @@ export function ManagementDrawer({
                 {/* Event Emblem & Built-in Sample Icon Gallery */}
                 <section className="space-y-3">
                   <div>
-                    <p className="text-xs font-semibold text-[#FAF6F7]">
+                    <p className="text-xs font-semibold text-[var(--text-main)]">
                       Wheel Center &amp; Stage Emblem
                     </p>
                     <p className="text-[11px] text-[#C9AEB7] mt-0.5">
@@ -1270,7 +1383,7 @@ export function ManagementDrawer({
                     </div>
 
                     <div className="flex-1 min-w-0 space-y-1.5">
-                      <p className="text-xs font-medium text-[#FAF6F7] truncate">
+                      <p className="text-xs font-medium text-[var(--text-main)] truncate">
                         {settings.logoDataUrl
                           ? 'Custom Uploaded Square Icon'
                           : SAMPLE_ICON_PRESETS.find((i) => i.id === settings.selectedIconId)
@@ -1280,7 +1393,7 @@ export function ManagementDrawer({
                         <button
                           type="button"
                           onClick={() => logoInputRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-[var(--stage-gold)]/35 text-[11px] font-semibold text-[#FAF6F7] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] border border-[var(--stage-gold)]/35 text-[11px] font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap"
                         >
                           <ImagePlus className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
                           Upload 1:1 Logo
@@ -1294,7 +1407,7 @@ export function ManagementDrawer({
                               setLogoUploadError(null);
                               setPendingNonSquareLogo(null);
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors whitespace-nowrap"
                           >
                             <RotateCcw className="w-3 h-3" />
                             Use Sample
@@ -1309,7 +1422,7 @@ export function ManagementDrawer({
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2 min-w-0">
                           <AlertTriangle className="w-3.5 h-3.5 text-[var(--stage-gold)] shrink-0 mt-0.5" />
-                          <p className="text-[#FAF6F7] leading-relaxed">{logoUploadError}</p>
+                          <p className="text-[var(--text-main)] leading-relaxed">{logoUploadError}</p>
                         </div>
                         <button
                           type="button"
@@ -1385,7 +1498,7 @@ export function ManagementDrawer({
                 {/* Stage Background & Color Themes */}
                 <section className="space-y-2.5">
                   <div>
-                    <p className="text-xs font-semibold text-[#FAF6F7]">
+                    <p className="text-xs font-semibold text-[var(--text-main)]">
                       Stage Background &amp; Atmosphere
                     </p>
                     <p className="text-[11px] text-[#C9AEB7] mt-0.5">
@@ -1432,9 +1545,16 @@ export function ManagementDrawer({
                               style={{ backgroundColor: theme.gold }}
                             />
                           </div>
-                          <p className="text-[11px] font-semibold text-[#FAF6F7] truncate">
-                            {theme.name}
-                          </p>
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="text-[11px] font-semibold text-[var(--text-main)] truncate">
+                              {theme.name}
+                            </p>
+                            {theme.isLight && (
+                              <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 text-[var(--stage-gold)] shrink-0">
+                                Light
+                              </span>
+                            )}
+                          </div>
                         </button>
                       );
                     })}
@@ -1444,7 +1564,7 @@ export function ManagementDrawer({
                   <div className="rounded-xl border border-white/12 bg-black/25 p-3 space-y-3">
                     <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
                       <div>
-                        <p className="text-xs font-medium text-[#FAF6F7]">
+                        <p className="text-xs font-medium text-[var(--text-main)]">
                           Custom Gradient &amp; Accent
                         </p>
                         <p className="text-[11px] text-[#C9AEB7]">
@@ -1462,7 +1582,38 @@ export function ManagementDrawer({
                     </label>
 
                     {settings.useCustomBackground && (
-                      <div className="grid grid-cols-3 gap-2 pt-1">
+                      <div className="space-y-2.5 pt-1">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateSettings({
+                                customBgGlow: '#DBEAFE',
+                                customBgBase: '#F8FAFC',
+                                customPrimary: '#2563EB',
+                                textColor: '',
+                              })
+                            }
+                            className="flex-1 px-2 py-1 rounded-lg border border-white/15 bg-black/25 text-[11px] font-medium text-[var(--text-main)] hover:border-[var(--stage-gold)]"
+                          >
+                            Light Mode Base
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateSettings({
+                                customBgGlow: '#8C1D40',
+                                customBgBase: '#12090E',
+                                customPrimary: '#B51A3E',
+                                textColor: '',
+                              })
+                            }
+                            className="flex-1 px-2 py-1 rounded-lg border border-white/15 bg-black/25 text-[11px] font-medium text-[var(--text-main)] hover:border-[var(--stage-gold)]"
+                          >
+                            Dark Mode Base
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
                         <label className="flex flex-col gap-1 cursor-pointer">
                           <span className="text-[10px] text-[#C9AEB7]">Stage Glow</span>
                           <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-black/40 border border-white/12">
@@ -1474,7 +1625,7 @@ export function ManagementDrawer({
                               }
                               className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
                             />
-                            <span className="text-[10px] font-mono text-[#FAF6F7] uppercase truncate">
+                            <span className="text-[10px] font-mono text-[var(--text-main)] uppercase truncate">
                               {settings.customBgGlow}
                             </span>
                           </div>
@@ -1491,7 +1642,7 @@ export function ManagementDrawer({
                               }
                               className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
                             />
-                            <span className="text-[10px] font-mono text-[#FAF6F7] uppercase truncate">
+                            <span className="text-[10px] font-mono text-[var(--text-main)] uppercase truncate">
                               {settings.customBgBase}
                             </span>
                           </div>
@@ -1508,11 +1659,12 @@ export function ManagementDrawer({
                               }
                               className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
                             />
-                            <span className="text-[10px] font-mono text-[#FAF6F7] uppercase truncate">
+                            <span className="text-[10px] font-mono text-[var(--text-main)] uppercase truncate">
                               {settings.customPrimary}
                             </span>
                           </div>
                         </label>
+                      </div>
                       </div>
                     )}
                   </div>
@@ -1521,7 +1673,7 @@ export function ManagementDrawer({
                 {/* Ambient Particles & Race Style */}
                 <section className="space-y-3">
                   <div>
-                    <p className="text-xs font-semibold text-[#FAF6F7] mb-1.5">
+                    <p className="text-xs font-semibold text-[var(--text-main)] mb-1.5">
                       Ambient Stage Effect
                     </p>
                     <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/35 border border-white/10">
@@ -1533,7 +1685,7 @@ export function ManagementDrawer({
                           className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
                             settings.ambientEffect === opt.id
                               ? 'gala-primary-btn'
-                              : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                              : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
                           }`}
                         >
                           {opt.label}
@@ -1543,10 +1695,10 @@ export function ManagementDrawer({
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-[#FAF6F7] mb-1.5">
+                    <p className="text-xs font-semibold text-[var(--text-main)] mb-1.5">
                       3D Race Character &amp; World
                     </p>
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1.5">
                       {RACE_STYLE_OPTIONS.map((opt) => (
                         <button
                           key={opt.id}
@@ -1558,7 +1710,7 @@ export function ManagementDrawer({
                               : 'border-white/10 bg-black/25 hover:border-white/25'
                           }`}
                         >
-                          <p className="text-[11px] font-semibold text-[#FAF6F7] truncate">
+                          <p className="text-[11px] font-semibold text-[var(--text-main)] truncate">
                             {opt.label}
                           </p>
                           <p className="text-[10px] text-[#C9AEB7] mt-0.5 truncate">{opt.hint}</p>
@@ -1570,7 +1722,7 @@ export function ManagementDrawer({
 
                 {/* Wheel Color Palettes */}
                 <section className="space-y-2">
-                  <p className="text-xs font-semibold text-[#FAF6F7]">
+                  <p className="text-xs font-semibold text-[var(--text-main)]">
                     Wheel Segment Palette
                   </p>
                   <div className="space-y-2">
@@ -1588,7 +1740,7 @@ export function ManagementDrawer({
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#FAF6F7]">
+                            <span className="text-xs font-semibold text-[var(--text-main)]">
                               {preset.name}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
@@ -1616,7 +1768,7 @@ export function ManagementDrawer({
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="celebration-msg-input"
-                      className="text-xs font-semibold text-[#FAF6F7]"
+                      className="text-xs font-semibold text-[var(--text-main)]"
                     >
                       Winner Celebration Message
                     </label>
@@ -1643,7 +1795,7 @@ export function ManagementDrawer({
                           : {}),
                       });
                     }}
-                    className="w-full p-3 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
+                    className="w-full p-3 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
                   />
 
                   <div className="flex flex-wrap gap-1.5">
@@ -1700,7 +1852,7 @@ export function ManagementDrawer({
                       onChange={(e) =>
                         onUpdateSettings({ messageTemplateNoDept: e.target.value })
                       }
-                      className="w-full p-2.5 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
+                      className="w-full p-2.5 rounded-lg bg-black/35 border border-white/15 text-xs text-[var(--text-main)] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                     <p className="text-[11px] text-[#C9AEB7]/75">
                       Used automatically whenever a drawn winner has no group or team.
@@ -1751,14 +1903,22 @@ export function ManagementDrawer({
                     </div>
                   </div>
                 </section>
+              </>
+            )}
 
-                <div className="h-px bg-white/10" />
-
+            {/* SUB-TAB D: ANIMATION PACING & AUDIO */}
+            {customizeSubTab === 'pacing' && (
+              <>
                 {/* Physics Pacing & Audio Controls */}
                 <section className="space-y-4">
-                  <p className="text-xs font-semibold text-[#FAF6F7]">
-                    Animation Pacing &amp; Audio
-                  </p>
+                  <div>
+                    <p className="text-xs font-semibold text-[var(--text-main)]">
+                      Animation Pacing &amp; Audio
+                    </p>
+                    <p className="text-[11px] text-[#C9AEB7] mt-0.5">
+                      Set default spin and race durations, or adjust live speed (0.5×–2×) right on the race track.
+                    </p>
+                  </div>
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
@@ -1790,8 +1950,8 @@ export function ManagementDrawer({
                     </div>
                     <input
                       type="range"
-                      min={6}
-                      max={13}
+                      min={5}
+                      max={30}
                       step={1}
                       value={settings.raceDurationSeconds}
                       onChange={(e) =>
@@ -1833,7 +1993,7 @@ export function ManagementDrawer({
                       holidayAudio.configure(true, Math.max(0.4, settings.volume));
                       holidayAudio.playWinnerFanfare();
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-white/14 text-xs font-medium text-[#FAF6F7] transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-white/14 text-xs font-medium text-[var(--text-main)] transition-colors"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
                     Test Celebration Fanfare

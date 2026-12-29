@@ -158,6 +158,13 @@ export function extractPresetSettings(
     raceTheme: settings.raceTheme,
     spinDurationSeconds: settings.spinDurationSeconds,
     raceDurationSeconds: settings.raceDurationSeconds,
+    winnerCount: settings.winnerCount,
+    fontHeading: settings.fontHeading,
+    fontBody: settings.fontBody,
+    fontScript: settings.fontScript,
+    textColor: settings.textColor,
+    textScale: settings.textScale,
+    departmentLabel: settings.departmentLabel,
   };
 
   if (includeLogo) {

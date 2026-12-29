@@ -26,13 +26,15 @@
   --stage-primary-hover: #C9234B;
   --stage-accent-soft: #F2A7BE;
   --stage-gold: #E5C17B;
+  --text-main: #FAF6F7;
+  --text-muted: #C9AEB7;
 }
 
 @layer base {
   html,
   body {
     background-color: var(--stage-base);
-    color: #FAF6F7;
+    color: var(--text-main);
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
@@ -75,11 +77,101 @@
 
 .gala-primary-btn {
   background-color: var(--stage-primary);
-  color: #FAF6F7;
+  color: #FFFFFF;
 }
 
 .gala-primary-btn:hover:not(:disabled) {
   background-color: var(--stage-primary-hover);
+}
+
+/* Light-mode WCAG AA surface, text, placeholder, and shadow adaptations */
+.theme-light .gala-stage-bg {
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 44% 18%,
+      color-mix(in srgb, var(--stage-glow) 75%, transparent) 0%,
+      color-mix(in srgb, var(--stage-mid) 60%, transparent) 52%,
+      var(--stage-base) 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--stage-mid) 0%,
+      var(--stage-base) 70%,
+      color-mix(in srgb, var(--stage-base) 92%, #CBD5E1) 100%
+    );
+}
+
+.theme-light .gala-panel {
+  background: color-mix(in srgb, var(--stage-surface) 95%, transparent);
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+.theme-light .gala-hairline {
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* Remove dark muddy glows / drop-shadows on titles & headings in light mode */
+.theme-light [class*="drop-shadow"]:not(.race-hud-dark):not(.race-hud-dark *) {
+  filter: none !important;
+}
+
+/* Readable WCAG AA placeholders on light inputs & textareas */
+.theme-light input::placeholder,
+.theme-light textarea::placeholder {
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+/* Readable muted text across ALL opacity variants (excluding always-dark 3D race HUD) */
+.theme-light [class*="text-[#C9AEB7]"]:not(.race-hud-dark *),
+.theme-light [class*="text-[#EADCE1]"]:not(.race-hud-dark *) {
+  color: #334155 !important;
+}
+
+/* Convert dark translucent pills/inputs/buttons (excluding modal backdrops & 3D HUD) */
+.theme-light [class*="bg-black/"]:not(.fixed):not(.race-hud-dark):not(.race-hud-dark *) {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+.theme-light [class*="border-white/"]:not(.race-hud-dark):not(.race-hud-dark *) {
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+
+.theme-light [class*="bg-white/"]:not(.race-hud-dark):not(.race-hud-dark *) {
+  background-color: rgba(15, 23, 42, 0.07);
+}
+
+/* Readable disabled primary buttons in light mode (no washed-out pale text) */
+.theme-light .gala-primary-btn:disabled {
+  background-color: #CBD5E1 !important;
+  color: #334155 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+.theme-light input:not(.race-hud-dark *),
+.theme-light textarea:not(.race-hud-dark *),
+.theme-light select:not(.race-hud-dark *) {
+  color: var(--text-main);
+}
+
+.theme-light option {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
+/* Always-dark 3D Race HUD overlay scope: guarantees WCAG AAA contrast over WebGL in both light & dark themes */
+.race-hud-dark {
+  --text-main: #FAF6F7;
+  --text-muted: #CBD5E1;
+  color: #FAF6F7;
+}
+
+.race-hud-dark select,
+.race-hud-dark option {
+  background-color: #140D16;
+  color: #FAF6F7;
 }
 
 /* Custom subtle scrollbars for formal dark panels */

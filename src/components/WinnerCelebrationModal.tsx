@@ -1,6 +1,6 @@
 import { Check, Edit3, RotateCcw, UserMinus, X } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RaceThemeType, WinnerRecord } from '../types/raffle';
 import { getSampleIconUrl } from '../utils/sampleIcons';
 import { hasDepartmentValue, hexToRgba } from '../utils/storage';
@@ -19,6 +19,10 @@ interface WinnerCelebrationModalProps {
   onRemoveFromPool: () => void;
   onVoidAbsentDraw: () => void;
   onUpdateMessage?: (message: string) => void;
+  /** Multi-winner batch progress (1-based index of the current winner) */
+  batchIndex?: number;
+  batchTotal?: number;
+  onEndBatch?: () => void;
 }
 
 export function WinnerCelebrationModal({
@@ -35,9 +39,20 @@ export function WinnerCelebrationModal({
   onRemoveFromPool,
   onVoidAbsentDraw,
   onUpdateMessage,
+  batchIndex = 1,
+  batchTotal = 1,
+  onEndBatch,
 }: WinnerCelebrationModalProps) {
   const [isEditingMessage, setIsEditingMessage] = useState(false);
   const [draftMessage, setDraftMessage] = useState(winner.celebrationMessage);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isEditingMessage) onKeepInPool();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isEditingMessage, onKeepInPool]);
 
   const resolvedLogo = logoUrl || getSampleIconUrl(undefined);
   const showDepartment = hasDepartmentValue(winner.department);
@@ -46,14 +61,15 @@ export function WinnerCelebrationModal({
     minute: '2-digit',
   });
 
+  const inBatch = batchTotal > 1;
+  const hasMore = inBatch && batchIndex < batchTotal;
+
   const modeLabel =
     winner.mode === 'wheel'
       ? 'Spin the Wheel'
       : raceTheme === 'ducks'
         ? '3D Rubber Duck Race'
-        : raceTheme === 'comets'
-          ? '3D Starlight Race'
-          : '3D Reindeer Race';
+        : raceTheme === 'cars' || raceTheme === 'comets' ? '3D Car Race' : raceTheme === 'marbles' ? '3D Marble Race' : '3D Reindeer Race';
 
   return (
     <div
@@ -85,7 +101,7 @@ export function WinnerCelebrationModal({
           type="button"
           onClick={onKeepInPool}
           aria-label="Close celebration overlay"
-          className="absolute top-4 right-4 p-2 rounded-lg text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-lg text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -108,6 +124,12 @@ export function WinnerCelebrationModal({
             style={{ color: hexToRgba(goldColor, 0.92) }}
             className="flex items-center justify-center gap-2 text-xs font-mono tabular-nums tracking-wide"
           >
+            {inBatch && (
+              <>
+                <span className="font-bold">Winner {batchIndex} of {batchTotal}</span>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
             <span>Draw #{winner.drawNumber}</span>
             <span aria-hidden="true">·</span>
             <span>{modeLabel}</span>
@@ -126,7 +148,7 @@ export function WinnerCelebrationModal({
           {/* Winner Full Name (LED big-screen scale) */}
           <h2
             id="winner-modal-title"
-            className="mt-3 font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-tight text-[#FAF6F7] [text-wrap:balance] drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
+            className="mt-3 font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-tight text-[var(--text-main)] [text-wrap:balance] drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
           >
             {winner.name}
           </h2>
@@ -157,7 +179,7 @@ export function WinnerCelebrationModal({
                 value={draftMessage}
                 onChange={(e) => setDraftMessage(e.target.value)}
                 aria-label="Edit celebration message"
-                className="w-full p-3 rounded-lg bg-black/45 border border-white/20 text-sm text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[#E5C17B]"
+                className="w-full p-3 rounded-lg bg-black/45 border border-white/20 text-sm text-[var(--text-main)] leading-relaxed focus:outline-none focus:border-[#E5C17B]"
               />
               <div className="flex items-center justify-end gap-2">
                 <button
@@ -166,7 +188,7 @@ export function WinnerCelebrationModal({
                     setDraftMessage(winner.celebrationMessage);
                     setIsEditingMessage(false);
                   }}
-                  className="px-3 py-1.5 rounded-md text-xs text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors"
+                  className="px-3 py-1.5 rounded-md text-xs text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors"
                 >
                   Cancel
                 </button>
@@ -178,7 +200,7 @@ export function WinnerCelebrationModal({
                     setIsEditingMessage(false);
                   }}
                   style={{ backgroundColor: primaryColor }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold text-[#FAF6F7] hover:brightness-110 disabled:opacity-40 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold text-[var(--text-main)] hover:brightness-110 disabled:opacity-40 transition-all"
                 >
                   <Check className="w-3.5 h-3.5" />
                   Save Message
@@ -197,7 +219,7 @@ export function WinnerCelebrationModal({
                     setDraftMessage(winner.celebrationMessage);
                     setIsEditingMessage(true);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7]/65 hover:text-[#FAF6F7] transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7]/65 hover:text-[var(--text-main)] transition-colors"
                 >
                   <Edit3 className="w-3 h-3" />
                   Edit message
@@ -212,10 +234,10 @@ export function WinnerCelebrationModal({
               type="button"
               onClick={onKeepInPool}
               style={{ backgroundColor: primaryColor }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg hover:brightness-110 text-[#FAF6F7] text-sm font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C17B]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg hover:brightness-110 text-white text-sm font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C17B]"
             >
               <Check className="w-4 h-4" />
-              Keep in Pool &amp; Continue
+              {hasMore ? `Next Winner (${batchIndex + 1} of ${batchTotal})` : inBatch ? 'Finish' : 'Keep in Pool & Continue'}
             </button>
 
             <button
@@ -225,10 +247,10 @@ export function WinnerCelebrationModal({
                 borderColor: hexToRgba(goldColor, 0.42),
                 backgroundColor: hexToRgba(bgBase, 0.65),
               }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border hover:bg-white/10 text-[#FAF6F7] text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C17B]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border hover:bg-white/10 text-[var(--text-main)] text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5C17B]"
             >
               <UserMinus style={{ color: goldColor }} className="w-4 h-4" />
-              Remove Winner from Pool
+              {hasMore ? 'Remove from Pool & Next' : 'Remove Winner from Pool'}
             </button>
           </div>
 
@@ -236,11 +258,20 @@ export function WinnerCelebrationModal({
             <button
               type="button"
               onClick={onVoidAbsentDraw}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Winner Absent or Wrong Draw? Void &amp; Keep in Pool
+              {inBatch ? 'Winner Absent? Void & Redraw this spot' : 'Winner Absent or Wrong Draw? Void & Keep in Pool'}
             </button>
+            {hasMore && onEndBatch && (
+              <button
+                type="button"
+                onClick={onEndBatch}
+                className="text-xs text-[#C9AEB7]/70 hover:text-[var(--text-main)] transition-colors"
+              >
+                Stop here (skip remaining {batchTotal - batchIndex})
+              </button>
+            )}
           </div>
         </div>
       </motion.div>

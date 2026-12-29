@@ -14,6 +14,8 @@ import { AmbientSnowCanvas } from './components/AmbientSnowCanvas';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 import { ManagementDrawer } from './components/ManagementDrawer';
 import { ReindeerRaceCanvas, ReindeerRaceHandle } from './components/ReindeerRaceCanvas';
+import { OnboardingModal } from './components/OnboardingModal';
+import { PlacementModal } from './components/PlacementModal';
 import { SpinWheelCanvas, SpinWheelHandle } from './components/SpinWheelCanvas';
 import { SpreadsheetImportModal } from './components/SpreadsheetImportModal';
 import { WinnerCelebrationModal } from './components/WinnerCelebrationModal';
@@ -41,6 +43,8 @@ import {
   saveCustomPreset,
   saveSessionRecord,
 } from './utils/offlineDb';
+import { BODY_FONTS, HEADING_FONTS, SCRIPT_FONTS, findFont, loadGoogleFont } from './utils/fonts';
+import { isLightColor } from './utils/occasions';
 import { getSampleIconUrl } from './utils/sampleIcons';
 import { normalizeParticipantName, parseSpreadsheetFile } from './utils/spreadsheet';
 import {
@@ -94,6 +98,19 @@ export default function App() {
   const [activeDrawerTab, setActiveDrawerTab] = useState<DrawerTab>('participants');
   const [controlsHidden, setControlsHidden] = useState(false);
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
+  const [raceTheater, setRaceTheater] = useState(false);
+  const [batch, setBatch] = useState<{ total: number; picked: string[] } | null>(null);
+  const [autoNext, setAutoNext] = useState(false);
+  const [placementIds, setPlacementIds] = useState<string[] | null>(null);
+  const raceRankingRef = useRef<Participant[] | null>(null);
+  const autoHiddenRef = useRef(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem('pro_event_picker_onboarded_v1');
+    } catch {
+      return false;
+    }
+  });
 
   const [currentWinner, setCurrentWinner] = useState<WinnerRecord | null>(null);
   const [pendingImport, setPendingImport] = useState<ParsedSpreadsheetData | null>(null);
@@ -154,18 +171,26 @@ export default function App() {
   const resolvedTheme = useMemo(() => {
     const preset = getStageTheme(settings.themeId);
     if (!settings.useCustomBackground) {
-      return preset;
+      const isLight = preset.isLight ?? isLightColor(preset.bgBase);
+      return {
+        ...preset,
+        isLight,
+        textMain: preset.textMain ?? (isLight ? '#0F172A' : '#FAF6F7'),
+        textMuted: preset.textMuted ?? (isLight ? '#475569' : '#C9AEB7'),
+      };
     }
     const bgGlow = settings.customBgGlow || preset.bgGlow;
     const bgBase = settings.customBgBase || preset.bgBase;
     const primary = settings.customPrimary || preset.primary;
+    const isLight = isLightColor(bgBase);
     const bgMid = blendHex(bgBase, bgGlow, 0.42);
-    const surface = blendHex(bgBase, bgGlow, 0.16);
-    const primaryHover = blendHex(primary, '#FFFFFF', 0.14);
-    const accentSoft = blendHex(primary, '#FFFFFF', 0.56);
+    const surface = isLight ? '#FFFFFF' : blendHex(bgBase, bgGlow, 0.16);
+    const primaryHover = blendHex(primary, isLight ? '#000000' : '#FFFFFF', 0.14);
+    const accentSoft = blendHex(primary, isLight ? '#0F172A' : '#FFFFFF', isLight ? 0.32 : 0.56);
 
     return {
       ...preset,
+      isLight,
       bgGlow,
       bgMid,
       bgBase,
@@ -173,6 +198,9 @@ export default function App() {
       primary,
       primaryHover,
       accentSoft,
+      gold: isLight ? '#B45309' : preset.gold,
+      textMain: isLight ? '#0F172A' : '#FAF6F7',
+      textMuted: isLight ? '#475569' : '#C9AEB7',
       confettiColors: [preset.gold, '#F8E3AE', primary, accentSoft, '#FAF6F7', bgGlow],
     };
   }, [
@@ -181,6 +209,31 @@ export default function App() {
     settings.customBgGlow,
     settings.customBgBase,
     settings.customPrimary,
+  ]);
+
+  // Apply dynamic typography, text color, and light/dark mode globally (root, so modals/portals inherit)
+  useEffect(() => {
+    const h = findFont(HEADING_FONTS, settings.fontHeading);
+    const b = findFont(BODY_FONTS, settings.fontBody);
+    const sc = findFont(SCRIPT_FONTS, settings.fontScript);
+    [h, b, sc].forEach(loadGoogleFont);
+    const root = document.documentElement;
+    root.style.setProperty('--font-serif', h.stack);
+    root.style.setProperty('--font-sans', b.stack);
+    root.style.setProperty('--font-script', sc.stack);
+    root.style.setProperty('--text-main', settings.textColor || resolvedTheme.textMain);
+    root.style.setProperty('--text-muted', resolvedTheme.textMuted);
+    root.style.fontSize = `${Math.round(16 * (settings.textScale || 1))}px`;
+    root.classList.toggle('theme-light', Boolean(resolvedTheme.isLight));
+  }, [
+    settings.fontHeading,
+    settings.fontBody,
+    settings.fontScript,
+    settings.textColor,
+    settings.textScale,
+    resolvedTheme.isLight,
+    resolvedTheme.textMain,
+    resolvedTheme.textMuted,
   ]);
 
   const stageThemeVars = useMemo(
@@ -198,21 +251,92 @@ export default function App() {
     [resolvedTheme]
   );
 
+  // Pool for the current draw: in a multi-winner batch, already-picked people are excluded
+  const poolForDraw = useMemo(
+    () => (batch ? activeParticipants.filter((p) => !batch.picked.includes(p.id)) : activeParticipants),
+    [activeParticipants, batch]
+  );
+
   const isBusy = drawState === 'RUNNING' || drawState === 'PHOTO_FINISH';
 
+  // Auto-hide side navigation / controls while a draw is running, restore when finished
+  useEffect(() => {
+    if (drawState === 'RUNNING' || drawState === 'PHOTO_FINISH') {
+      if (!controlsHidden) {
+        autoHiddenRef.current = true;
+        setControlsHidden(true);
+      }
+    } else if (drawState === 'IDLE' && autoHiddenRef.current && !batch && !autoNext) {
+      autoHiddenRef.current = false;
+      setControlsHidden(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawState, batch, autoNext]);
+
+  const placementRecords = useMemo(
+    () =>
+      placementIds
+        ? (placementIds.map((id) => winners.find((w) => w.id === id)).filter(Boolean) as WinnerRecord[])
+        : [],
+    [placementIds, winners]
+  );
+
+  const handleRaceFinished = useCallback((ranking: Participant[]) => {
+    raceRankingRef.current = ranking;
+  }, []);
+
+  const closePlacements = (removeFromPool: boolean) => {
+    const recs = placementRecords;
+    if (removeFromPool) {
+      const ids = new Set(recs.filter((w) => w.status !== 'absent_voided').map((w) => w.participantId));
+      setParticipants((prev) => prev.filter((p) => !ids.has(p.id)));
+      setWinners((prev) => prev.map((w) => (ids.has(w.participantId) && recs.some((r) => r.id === w.id) ? { ...w, removedFromPool: true } : w)));
+    }
+    setPlacementIds(null);
+    setDrawState('IDLE');
+    raceRef.current?.resetTrack();
+  };
+
   const handlePrimaryDraw = useCallback(() => {
-    if (drawState !== 'IDLE' || activeParticipants.length === 0) return;
+    if (drawState !== 'IDLE' || poolForDraw.length === 0) return;
     if (drawMode === 'wheel') {
       wheelRef.current?.spin();
     } else {
       raceRef.current?.startRace();
     }
-  }, [drawState, activeParticipants.length, drawMode]);
+  }, [drawState, poolForDraw.length, drawMode]);
+
+  // Auto-start the next draw of a multi-winner batch after the previous winner is confirmed
+  useEffect(() => {
+    if (!autoNext || drawState !== 'IDLE') return;
+    const t = window.setTimeout(() => {
+      setAutoNext(false);
+      if (poolForDraw.length === 0) {
+        setBatch(null);
+        return;
+      }
+      handlePrimaryDraw();
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [autoNext, drawState, poolForDraw.length, handlePrimaryDraw]);
+
+  const continueBatch = (forceMore = false) => {
+    if (batch && (forceMore || batch.picked.length < batch.total)) setAutoNext(true);
+    else setBatch(null);
+  };
+
+  const handleEndBatch = () => {
+    setBatch(null);
+    setAutoNext(false);
+    setCurrentWinner(null);
+    setDrawState('IDLE');
+    if (drawMode === 'reindeer') raceRef.current?.resetTrack();
+  };
 
   // Keyboard shortcuts: Space launches draw, H toggles clean projection mode (hides all controls)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (pendingImport || currentWinner) return;
+      if (pendingImport || currentWinner || placementIds || showOnboarding) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
 
@@ -226,7 +350,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handlePrimaryDraw, pendingImport, currentWinner, drawState]);
+  }, [handlePrimaryDraw, pendingImport, currentWinner, placementIds, showOnboarding, drawState]);
 
   // Keep browser fullscreen button state synced if user presses Escape
   useEffect(() => {
@@ -243,6 +367,30 @@ export default function App() {
 
       const nextDrawNumber =
         winners.length > 0 ? Math.max(...winners.map((w) => w.drawNumber)) + 1 : 1;
+
+      // One race, many winners: the finishing order IS the placement list (no re-racing)
+      const ranking = raceRankingRef.current;
+      raceRankingRef.current = null;
+      if (drawMode === 'reindeer' && settings.winnerCount > 1 && ranking && ranking.length > 0) {
+        const count = Math.min(settings.winnerCount, ranking.length);
+        const now = new Date().toISOString();
+        const records: WinnerRecord[] = ranking.slice(0, count).map((p, idx) => ({
+          id: createId('win'),
+          drawNumber: nextDrawNumber + (count - 1 - idx),
+          participantId: p.id,
+          name: p.name,
+          department: p.department,
+          mode: drawMode,
+          celebrationMessage: interpolateCelebrationMessage(settings.messageTemplate, p.name, p.department, settings.messageTemplateNoDept),
+          drawnAt: now,
+          removedFromPool: false,
+        }));
+        setWinners((prev) => [...records, ...prev]);
+        setPlacementIds(records.map((r) => r.id));
+        setCurrentWinner(null);
+        setDrawState('CELEBRATING');
+        return;
+      }
 
       const record: WinnerRecord = {
         id: createId('win'),
@@ -261,11 +409,17 @@ export default function App() {
         removedFromPool: false,
       };
 
+      const total = batch ? batch.total : Math.min(settings.winnerCount || 1, activeParticipants.length);
+      if (total > 1) {
+        setBatch({ total, picked: [...(batch?.picked ?? []), winner.id] });
+      } else {
+        setBatch(null);
+      }
       setWinners((prev) => [record, ...prev]);
       setCurrentWinner(record);
       setDrawState('CELEBRATING');
     },
-    [winners, drawMode, settings.messageTemplate, settings.messageTemplateNoDept]
+    [winners, drawMode, settings.messageTemplate, settings.messageTemplateNoDept, settings.winnerCount, batch, activeParticipants.length]
   );
 
   const handleUpdateCurrentWinnerMessage = (nextMessage: string) => {
@@ -280,6 +434,7 @@ export default function App() {
   };
 
   const handleKeepWinnerInPool = () => {
+    continueBatch();
     setCurrentWinner(null);
     setDrawState('IDLE');
     if (drawMode === 'reindeer') {
@@ -291,6 +446,7 @@ export default function App() {
     if (!currentWinner) return;
     const targetPid = currentWinner.participantId;
     const targetWinId = currentWinner.id;
+    continueBatch();
 
     setParticipants((prev) => prev.filter((p) => p.id !== targetPid));
     setWinners((prev) =>
@@ -311,6 +467,11 @@ export default function App() {
   const handleVoidCurrentWinnerDraw = () => {
     if (!currentWinner) return;
     const targetWinId = currentWinner.id;
+    const voidedPid = currentWinner.participantId;
+    if (batch) {
+      setBatch({ ...batch, picked: batch.picked.filter((id) => id !== voidedPid) });
+      continueBatch(true);
+    }
     setWinners((prev) =>
       prev.map((w) =>
         w.id === targetWinId ? { ...w, status: 'absent_voided', removedFromPool: false } : w
@@ -507,14 +668,13 @@ export default function App() {
   const raceModeLabel =
     settings.raceTheme === 'ducks'
       ? '3D Duck Race'
-      : settings.raceTheme === 'comets'
-        ? '3D Starlight Race'
-        : '3D Reindeer Race';
+      : settings.raceTheme === 'cars' || settings.raceTheme === 'comets' ? '3D Car Race' : settings.raceTheme === 'marbles' ? '3D Marble Race' : '3D Reindeer Race';
 
   const quickRaceThemes: { id: RaceThemeType; label: string }[] = [
     { id: 'reindeer', label: 'Reindeer' },
     { id: 'ducks', label: 'Rubber Ducks' },
-    { id: 'comets', label: 'Starlight' },
+    { id: 'cars', label: 'Car Race' },
+    { id: 'marbles', label: 'Marble Run' },
   ];
 
   const headingParts = useMemo(() => {
@@ -531,11 +691,11 @@ export default function App() {
   return (
     <div
       style={stageThemeVars}
-      className="min-h-screen lg:h-dvh lg:overflow-hidden gala-stage-bg text-[#FAF6F7] relative flex flex-col"
+      className="min-h-screen lg:h-dvh lg:overflow-hidden gala-stage-bg text-[var(--text-main)] relative flex flex-col"
     >
       {/* Dynamic Ambient Stage Effects Layer (Sparkles / Snow / Petals / Off) */}
       <AmbientSnowCanvas
-        effect={settings.ambientEffect}
+        effect={raceTheater ? 'none' : settings.ambientEffect}
         accentColor={resolvedTheme.accentSoft}
         goldColor={resolvedTheme.gold}
       />
@@ -543,7 +703,7 @@ export default function App() {
       {/* Celebratory Theme-Matched Confetti Layer (renders above winner modal) */}
       <ConfettiCanvas
         active={drawState === 'CELEBRATING'}
-        burstKey={currentWinner?.id}
+        burstKey={currentWinner?.id ?? placementIds?.[0]}
         colors={resolvedTheme.confettiColors}
       />
 
@@ -626,7 +786,7 @@ export default function App() {
 
               {settings.eventHeading.trim() && (
                 <h1
-                  className={`mt-0.5 font-serif leading-[1.08] font-semibold tracking-tight text-[#FAF6F7] [text-wrap:balance] ${
+                  className={`mt-0.5 font-serif leading-[1.08] font-semibold tracking-tight text-[var(--text-main)] [text-wrap:balance] ${
                     controlsHidden
                       ? 'text-3xl sm:text-5xl lg:text-[clamp(2.5rem,5.8vh,4.75rem)]'
                       : 'text-2xl sm:text-4xl lg:text-[clamp(2rem,4.4vh,3.75rem)]'
@@ -668,7 +828,7 @@ export default function App() {
                     className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
                       drawMode === 'wheel'
                         ? 'gala-primary-btn shadow-sm'
-                        : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                        : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
                     }`}
                   >
                     Spin the Wheel
@@ -680,7 +840,7 @@ export default function App() {
                     className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
                       drawMode === 'reindeer'
                         ? 'gala-primary-btn shadow-sm'
-                        : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                        : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
                     }`}
                   >
                     {raceModeLabel}
@@ -701,7 +861,7 @@ export default function App() {
                         className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
                           settings.raceTheme === rt.id
                             ? 'bg-white/14 text-[var(--stage-gold)]'
-                            : 'text-[#C9AEB7] hover:text-[#FAF6F7]'
+                            : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
                         }`}
                       >
                         {rt.label}
@@ -721,7 +881,7 @@ export default function App() {
               {drawMode === 'wheel' ? (
                 <SpinWheelCanvas
                   ref={wheelRef}
-                  participants={activeParticipants}
+                  participants={poolForDraw}
                   paletteId={settings.paletteId}
                   spinDurationSeconds={settings.spinDurationSeconds}
                   drawState={drawState}
@@ -737,7 +897,7 @@ export default function App() {
               ) : (
                 <ReindeerRaceCanvas
                   ref={raceRef}
-                  participants={activeParticipants}
+                  participants={poolForDraw}
                   paletteId={settings.paletteId}
                   raceDurationSeconds={settings.raceDurationSeconds}
                   drawState={drawState}
@@ -748,6 +908,9 @@ export default function App() {
                   goldColor={resolvedTheme.gold}
                   accentSoft={resolvedTheme.accentSoft}
                   controlsHidden={controlsHidden}
+                  onTheaterChange={setRaceTheater}
+                  winnerCount={settings.winnerCount}
+                  onRaceFinished={handleRaceFinished}
                   onRaceStart={() => setDrawState('RUNNING')}
                   onPhotoFinish={() => setDrawState('PHOTO_FINISH')}
                   onWinnerSelected={handleWinnerSelected}
@@ -761,10 +924,12 @@ export default function App() {
                 <div className="mt-3 lg:mt-2.5 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
-                    disabled={isBusy || activeParticipants.length === 0}
+                    disabled={isBusy || poolForDraw.length === 0}
                     onClick={handlePrimaryDraw}
                     style={{
-                      boxShadow: `0 12px 34px ${hexToRgba(resolvedTheme.primary, 0.45)}`,
+                      boxShadow: resolvedTheme.isLight
+                        ? '0 4px 14px rgba(15, 23, 42, 0.16)'
+                        : `0 12px 34px ${hexToRgba(resolvedTheme.primary, 0.45)}`,
                     }}
                     className="inline-flex items-center justify-center gap-2.5 px-6 py-2.5 lg:py-3 rounded-xl gala-primary-btn active:scale-[0.99] disabled:opacity-40 text-sm sm:text-base font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)]"
                   >
@@ -785,13 +950,20 @@ export default function App() {
                     )}
                   </button>
 
+                  <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-black/35 border border-white/14 text-xs text-[#C9AEB7]" title="How many winners to pick in one go (drawn one by one)">
+                    <span>Winners</span>
+                    <button type="button" aria-label="Fewer winners" disabled={isBusy || !!batch || settings.winnerCount <= 1} onClick={() => setSettings((p) => ({ ...p, winnerCount: Math.max(1, p.winnerCount - 1) }))} className="w-6 h-6 rounded-md hover:bg-white/10 disabled:opacity-35">−</button>
+                    <input type="number" min={1} max={Math.max(1, activeParticipants.length)} aria-label="Number of winners" disabled={isBusy || !!batch} value={settings.winnerCount} onChange={(e) => { const v = Math.floor(Number(e.target.value)); setSettings((p) => ({ ...p, winnerCount: Math.min(Math.max(1, activeParticipants.length), Math.max(1, Number.isFinite(v) ? v : 1)) })); }} className="w-10 text-center bg-transparent font-mono text-[var(--text-main)] focus:outline-none" />
+                    <button type="button" aria-label="More winners" disabled={isBusy || !!batch || settings.winnerCount >= activeParticipants.length} onClick={() => setSettings((p) => ({ ...p, winnerCount: Math.min(Math.max(1, activeParticipants.length), p.winnerCount + 1) }))} className="w-6 h-6 rounded-md hover:bg-white/10 disabled:opacity-35">+</button>
+                  </div>
+
                   <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
                     <button
                       type="button"
                       disabled={isBusy || participants.length < 2}
                       onClick={handleShuffleRoster}
                       title="Shuffle active participant order"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 disabled:opacity-35 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 disabled:opacity-35 transition-colors whitespace-nowrap"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                       Shuffle
@@ -806,7 +978,7 @@ export default function App() {
                       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                         settings.soundEnabled
                           ? 'text-[var(--stage-gold)] hover:bg-white/5'
-                          : 'text-[#C9AEB7]/60 hover:text-[#FAF6F7] hover:bg-white/5'
+                          : 'text-[#C9AEB7]/60 hover:text-[var(--text-main)] hover:bg-white/5'
                       }`}
                     >
                       {settings.soundEnabled ? (
@@ -824,7 +996,7 @@ export default function App() {
                       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                         settings.ambientEffect !== 'none'
                           ? 'text-[var(--stage-accent-soft)] hover:bg-white/5'
-                          : 'text-[#C9AEB7]/60 hover:text-[#FAF6F7] hover:bg-white/5'
+                          : 'text-[#C9AEB7]/60 hover:text-[var(--text-main)] hover:bg-white/5'
                       }`}
                     >
                       {settings.ambientEffect === 'snow' ? (
@@ -838,10 +1010,10 @@ export default function App() {
                 </div>
 
                 <p className="mt-2 lg:mt-1.5 text-[11px] text-[#C9AEB7]/65 text-center">
-                  Press <span className="font-mono text-[#FAF6F7]/85">Space</span> to draw
+                  Press <span className="font-mono text-[var(--text-main)]/85">Space</span> to draw
                   <span className="mx-2" aria-hidden="true">·</span>
                   Click the emblem on the top-right (or press{' '}
-                  <span className="font-mono text-[#FAF6F7]/85">H</span>) to hide all controls
+                  <span className="font-mono text-[var(--text-main)]/85">H</span>) to hide all controls
                 </p>
               </div>
             )}
@@ -897,6 +1069,7 @@ export default function App() {
                 onUpdateSettings={(patch) =>
                   setSettings((prev) => ({ ...prev, ...patch }))
                 }
+                onOpenOnboarding={() => setShowOnboarding(true)}
               />
             </div>
           )}
@@ -905,7 +1078,7 @@ export default function App() {
 
       {/* Quiet Dynamic Footer (hidden in Clean LED Projection Mode) */}
       {!controlsHidden && (
-        <footer className="relative z-10 shrink-0 border-t gala-hairline py-3 lg:py-2.5 px-5 sm:px-8">
+        <footer className={`relative z-10 shrink-0 border-t gala-hairline py-3 lg:py-2.5 px-5 sm:px-8 ${raceTheater ? 'hidden' : ''}`}>
           <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#C9AEB7]/75">
             <p className="font-serif italic text-[#EADCE1]/85">
               {settings.footerMotto.trim() || 'Live Event Raffle & Celebration Stage'}
@@ -935,6 +1108,52 @@ export default function App() {
           onRemoveFromPool={handleRemoveCurrentWinnerFromPool}
           onVoidAbsentDraw={handleVoidCurrentWinnerDraw}
           onUpdateMessage={handleUpdateCurrentWinnerMessage}
+          batchIndex={batch ? batch.picked.length : 1}
+          batchTotal={batch ? batch.total : 1}
+          onEndBatch={handleEndBatch}
+        />
+      )}
+
+      {drawState === 'CELEBRATING' && placementIds && placementRecords.length > 0 && (
+        <PlacementModal
+          placements={placementRecords}
+          heading={settings.congratsHeading.trim() || 'Final Placements'}
+          primaryColor={resolvedTheme.primary}
+          accentSoft={resolvedTheme.accentSoft}
+          goldColor={resolvedTheme.gold}
+          bgMid={resolvedTheme.bgMid}
+          bgBase={resolvedTheme.bgBase}
+          onKeepAll={() => closePlacements(false)}
+          onRemoveAll={() => closePlacements(true)}
+          onToggleVoid={handleToggleWinnerVoidStatus}
+        />
+      )}
+
+      {/* First-Run Quick Setup Wizard */}
+      {showOnboarding && (
+        <OnboardingModal
+          onSelectOccasion={(patch) => setSettings((prev) => ({ ...prev, ...patch }))}
+          onComplete={({ participants: imported, drawMode: nextMode, winnerCount }) => {
+            if (imported && imported.length > 0) {
+              setParticipants(imported);
+            }
+            if (nextMode) setDrawMode(nextMode);
+            if (winnerCount) setSettings((prev) => ({ ...prev, winnerCount }));
+            try {
+              localStorage.setItem('pro_event_picker_onboarded_v1', '1');
+            } catch {
+              // ignore
+            }
+            setShowOnboarding(false);
+          }}
+          onSkip={() => {
+            try {
+              localStorage.setItem('pro_event_picker_onboarded_v1', '1');
+            } catch {
+              // ignore
+            }
+            setShowOnboarding(false);
+          }}
         />
       )}
 

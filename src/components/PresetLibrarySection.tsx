@@ -98,7 +98,7 @@ export function PresetLibrarySection({
       />
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-[#FAF6F7]">Event Presets</p>
+        <p className="text-xs font-semibold text-[var(--text-main)]">Event Presets</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -115,7 +115,7 @@ export function PresetLibrarySection({
             type="button"
             onClick={() => importInputRef.current?.click()}
             title="Import event presets from a .json file"
-            className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap"
           >
             <Upload className="w-3 h-3" />
             Import
@@ -129,7 +129,7 @@ export function PresetLibrarySection({
                 type="button"
                 onClick={() => exportAllPresetsToJson(customPresets)}
                 title="Export all custom presets as a portable .json backup"
-                className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[11px] text-[#C9AEB7] hover:text-[var(--text-main)] transition-colors whitespace-nowrap"
               >
                 <Download className="w-3 h-3" />
                 Backup
@@ -148,7 +148,7 @@ export function PresetLibrarySection({
           <div className="space-y-1">
             <label
               htmlFor="new-preset-name-input"
-              className="block text-[11px] font-medium text-[#FAF6F7]"
+              className="block text-[11px] font-medium text-[var(--text-main)]"
             >
               Preset Name
             </label>
@@ -158,7 +158,7 @@ export function PresetLibrarySection({
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}
               placeholder="e.g., CCS Foundation Day 2026"
-              className="w-full px-2.5 py-1.5 rounded-lg bg-black/45 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
+              className="w-full px-2.5 py-1.5 rounded-lg bg-black/45 border border-white/15 text-xs text-[var(--text-main)] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
             />
           </div>
 
@@ -205,7 +205,7 @@ export function PresetLibrarySection({
                 className="p-2.5 rounded-xl bg-black/25 border border-white/10 hover:border-white/20 transition-colors flex items-center justify-between gap-2"
               >
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-[#FAF6F7] truncate">{preset.name}</p>
+                  <p className="text-xs font-semibold text-[var(--text-main)] truncate">{preset.name}</p>
                   <p className="text-[10px] text-[#C9AEB7] truncate mt-0.5">{metaLine}</p>
                 </div>
 
@@ -219,7 +219,7 @@ export function PresetLibrarySection({
                         `Loaded preset "${preset.name}". Your participant roster is unchanged.`
                       );
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-[var(--stage-gold)]/30 text-[11px] font-semibold text-[#FAF6F7] transition-colors whitespace-nowrap"
+                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-[var(--stage-gold)]/30 text-[11px] font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap"
                   >
                     Load
                   </button>
@@ -241,7 +241,7 @@ export function PresetLibrarySection({
                     onClick={() => exportPresetToJson(preset)}
                     title="Export preset as .json"
                     aria-label={`Export preset ${preset.name}`}
-                    className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[#FAF6F7] hover:bg-white/5 transition-colors"
+                    className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
                   </button>
@@ -274,7 +274,7 @@ export function PresetLibrarySection({
             type="button"
             onClick={() => setNotice(null)}
             aria-label="Dismiss preset notice"
-            className="text-[#C9AEB7] hover:text-[#FAF6F7] shrink-0"
+            className="text-[#C9AEB7] hover:text-[var(--text-main)] shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -282,7 +282,7 @@ export function PresetLibrarySection({
       )}
 
       {error && (
-        <div className="p-2.5 rounded-lg bg-[#6E132B]/40 border border-[#F2A7BE]/30 flex items-center justify-between gap-2 text-[11px] text-[#FAF6F7]">
+        <div className="p-2.5 rounded-lg bg-[#6E132B]/40 border border-[#F2A7BE]/30 flex items-center justify-between gap-2 text-[11px] text-[var(--text-main)]">
           <span className="leading-snug">{error}</span>
           <button
             type="button"
