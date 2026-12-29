@@ -1,0 +1,31 @@
+{
+  "name": "Pro Event Picker",
+  "short_name": "Event Picker",
+  "description": "Interactive raffle wheel and 3D race studio for any event or occasion, featuring Excel/CSV import and winner spreadsheet export.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#12090E",
+  "theme_color": "#B51A3E",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

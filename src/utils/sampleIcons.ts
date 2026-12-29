@@ -11,6 +11,12 @@ function svgToDataUrl(svg: string): string {
 
 export const SAMPLE_ICON_PRESETS: SampleIconPreset[] = [
   {
+    id: 'pro-event-picker',
+    name: 'Pro Event Picker',
+    category: 'Universal',
+    dataUrl: '/logo.png',
+  },
+  {
     id: 'gala-star',
     name: 'Gala Star Crest',
     category: 'Universal',

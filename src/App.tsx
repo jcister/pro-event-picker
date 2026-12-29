@@ -14,6 +14,7 @@ import {
 import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AmbientSnowCanvas } from './components/AmbientSnowCanvas';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
+import { InstallPwaBanner } from './components/InstallPwaBanner';
 import { ManagementDrawer } from './components/ManagementDrawer';
 import { ReindeerRaceCanvas, ReindeerRaceHandle } from './components/ReindeerRaceCanvas';
 import { OnboardingModal } from './components/OnboardingModal';
@@ -1288,6 +1289,11 @@ export default function App() {
           onCancel={() => setPendingImport(null)}
         />
       )}
+
+      {/* Non-intrusive PWA Install Banner */}
+      <InstallPwaBanner
+        hidden={controlsHidden || raceTheater || showOnboarding || Boolean(pendingImport)}
+      />
     </div>
   );
 }

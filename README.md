@@ -1,4 +1,3 @@
-
 # 🎉 Pro Event Picker
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](./LICENSE)
@@ -11,12 +10,11 @@
 
 ---
 
-
 ## 🌟 What's New
 
 Here is what has been added and improved in the latest updates:
 
-
+- **Official Brand Logo & App Icons** — Added custom Pro Event Picker branding across the favicon (`32×32`), iOS `apple-touch-icon` (`180×180`), PWA install icons (`192×192` & `512×512`), and the default in-app stage/wheel emblem (`/logo.png`).
 - **2-Step Quick Setup Wizard & One-Click Occasion Templates** — When you first open the app, pick your vibe (_Classroom_, _Birthday & Party_, _Corporate / Gala_, _Holiday Party_, _Giveaway / Stream_, or _Team & Workshop_) and paste your names to jump right in. You can reopen it anytime from **Customize → Branding → Setup Wizard**.
 - **4 Fun 3D Race Modes & Selectable Worlds** — Watch every name race live in 3D:
   - **3D Reindeer** (_Alpine Snow Village_ or _Northern Lights_)
@@ -34,9 +32,7 @@ Here is what has been added and improved in the latest updates:
 
 ---
 
-
 ## 💡 What You Can Use It For
-
 
 - **Quizzes & Classrooms** — Call on students fairly using the bright _Classroom_ look, easy-to-read fonts, and _Section_ labels.
 - **Parties & Birthdays** — Run prize giveaways and party games with cheerful pastel colors, falling petals, and fun races.
@@ -45,14 +41,11 @@ Here is what has been added and improved in the latest updates:
 - **Workshops & Team Meetings** — Pick volunteers, icebreaker order, or standup speakers in seconds.
 - **Holiday & Company Events** — Upload your logo, switch to _Corporate / Gala_ or _Holiday Party_, and export the official winners list to Excel.
 
-
 ---
-
 
 ## 🧭 Simple Guide: How to Use & Navigate
 
-  You don't need to install anything or create an account to use the web app. Everything saves automatically right inside your browser!
-
+You don't need to create an account to use the web app—everything saves automatically right inside your browser! You can also **install it as a standalone app (PWA)** using your browser's **Install** button (Chrome/Edge) or **Add to Home Screen** (iOS/Android) to run it offline at event venues after your first visit.
 
 ### Step 1: Quick Setup (First Time)
 
@@ -61,7 +54,6 @@ When you open the app, a friendly **2-step Quick Setup** pops up:
 1. **Pick your occasion** (like _Classroom_, _Birthday & Party_, or _Corporate / Gala_). This automatically sets colors, fonts, and wording for you.
 2. **Paste your list of names** (one per line) and choose **Spin the Wheel** or **3D Race**, plus how many winners you want. Leave the box blank if you just want to test with sample names!
 3. Click **Launch Stage**. _(You can skip this or reopen it later anytime under **Customize → Branding → Setup Wizard**.)_
-
 
 ### Step 2: Navigating the Screen
 
@@ -74,7 +66,6 @@ The screen is split into two simple areas:
   3. **History** — Save snapshots of your event and revisit past draws (great for multi-day events!).
   4. **Customize** — Change how everything looks, sounds, and reads.
 
-
 ### Step 3: Adding Your Names (`Entries` Tab)
 
 You have three easy ways to add people:
@@ -85,7 +76,6 @@ You have three easy ways to add people:
   - The app automatically detects your columns (like `Name` and `Group / Team`) and lets you preview them first.
   - **Duplicate Check:** If the same name appears twice, the app flags it so you can double-check or skip duplicates in one click.
   - Click the small color dot next to any name to give them a custom color on the wheel or race track!
-
 
 ### Step 4: Making It Yours (`Customize` Tab)
 
@@ -125,12 +115,12 @@ Showing this on a projector, TV, or live stream?
 
 ## ⌨️ Keyboard Shortcuts
 
-| Key                     | What It Does                                                                                                                                                                                       |
-| :---                    | :---                                                                                                                                                                                               |
-| **`Space`**             | Start the draw (Spin the Wheel or start the 3D Race)                                                                                                                                               |
-| **`H`**                 | Toggle **Clean Display Mode** (hide or show all menus & buttons)                                                                                                                                   |
-| **`F`**                 | Toggle **Theater Mode** fullscreen (while in the 3D Race)                                                                                                                                          |
-| **`Esc`**               | Close open popups or exit Theater Mode                                                                                                                                                             |
+| Key         | What It Does                                                     |
+| :---------- | :--------------------------------------------------------------- |
+| **`Space`** | Start the draw (Spin the Wheel or start the 3D Race)             |
+| **`H`**     | Toggle **Clean Display Mode** (hide or show all menus & buttons) |
+| **`F`**     | Toggle **Theater Mode** fullscreen (while in the 3D Race)        |
+| **`Esc`**   | Close open popups or exit Theater Mode                           |
 
 ---
 
@@ -142,7 +132,7 @@ Because this project is **open source**, here is a clear and honest look at how 
 
 - **No backend database or tracking:** Pro Event Picker runs **100% inside your web browser**. Your participant names, logos, presets, and winner logs are **never uploaded** to any server.
 - **Local persistence:** Live settings, rosters, and winners auto-save to `localStorage`. Larger custom presets and archived session histories are stored in **IndexedDB** (with automatic `localStorage` fallback). You can also export/import portable `.json` files anytime.
-- **Internet usage:** Once loaded (or built locally), all draw logic, 3D graphics, and synthesized sound effects work **completely offline**. Only optional Google Fonts load from Google's CDN when online (falling back smoothly to system fonts if you're offline).
+- **Internet usage & PWA offline mode:** Once loaded once online, the built-in Service Worker (`public/sw.js`) caches the app shell, bundles, and icons so you can reopen and run all draw logic, 3D graphics, and synthesized sound effects **completely offline**. Only optional Google Fonts load from Google's CDN when online (falling back smoothly to system fonts if you're offline).
 
 ### Fairness & Randomness
 
@@ -151,15 +141,15 @@ Because this project is **open source**, here is a clear and honest look at how 
 
 ### Tech Stack
 
-> | Layer | Technology |
-> | :--- | :--- |
-> | **Frontend Framework** | React 19 + TypeScript |
-> | **Build Tool** | Vite 8 + Tailwind CSS v4 |
-> | **3D Graphics Engine** | Three.js (`WebGLRenderer`, GPU-instanced `InstancedMesh`, curved & straight race engines) |
-> | **Spreadsheets** | SheetJS (`xlsx`) for `.xlsx`, `.xls`, and `.csv` import & export |
-> | **Motion & Icons** | Motion (`motion/react`), Lucide React |
-> | **Sound Effects** | Procedural Web Audio API synthesizer (no external audio files) |
-> | **Offline Storage** | IndexedDB + `localStorage` + portable `.json` backups |
+> | Layer                  | Technology                                                                                                       |
+> | :--------------------- | :--------------------------------------------------------------------------------------------------------------- |
+> | **Frontend Framework** | React 19 + TypeScript                                                                                            |
+> | **Build Tool**         | Vite 8 + Tailwind CSS v4                                                                                         |
+> | **3D Graphics Engine** | Three.js (`WebGLRenderer`, GPU-instanced `InstancedMesh`, curved & straight race engines)                        |
+> | **Spreadsheets**       | SheetJS (`xlsx`) for `.xlsx`, `.xls`, and `.csv` import & export                                                 |
+> | **Motion & Icons**     | Motion (`motion/react`), Lucide React                                                                            |
+> | **Sound Effects**      | Procedural Web Audio API synthesizer (no external audio files)                                                   |
+> | **PWA & Offline**      | Web App Manifest (`manifest.webmanifest`), Service Worker (`sw.js`), IndexedDB, `localStorage` & `.json` backups |
 
 ### Running It Locally (For Developers & Self-Hosting)
 
@@ -198,12 +188,21 @@ npm run lint
 
 ```text
 pro-event-picker/
-├── index.html                        # Entry HTML & base Google Fonts
+├── index.html                        # Entry HTML, favicon, PWA meta tags & Google Fonts
 ├── LICENSE                           # MIT Open-Source License
 ├── render.yaml                       # Static deployment config for Render
 ├── package.json                      # Dependencies & scripts
 ├── vite.config.ts                    # Vite + Tailwind v4 config (using import.meta.dirname)
+├── public/
+│   ├── manifest.webmanifest          # PWA manifest (standalone mode & app icons)
+│   ├── sw.js                         # Offline-capable Service Worker
+│   ├── favicon-32x32.png             # Browser tab favicon
+│   ├── apple-touch-icon.png          # iOS home screen icon (180x180)
+│   ├── icon-192.png                  # PWA / Android icon (192x192)
+│   ├── icon-512.png                  # PWA splash & maskable icon (512x512)
+│   └── logo.png                      # Transparent brand logo for in-app UI & default emblem
 └── src/
+    ├── main.tsx                      # React entry point & production Service Worker registration
     ├── App.tsx                       # Main stage, state, multi-winner logic & shortcuts
     ├── index.css                     # Theme CSS variables & light/dark styling
     ├── types/raffle.ts               # Core types, 10 stage themes & 8 wheel palettes
