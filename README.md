@@ -1,233 +1,249 @@
-# Pro Event Picker
+
+# 🎉 Pro Event Picker
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](./LICENSE)
 [![Built with React + Three.js](https://img.shields.io/badge/Stack-React%20%7C%20TypeScript%20%7C%20Three.js-8C1D40.svg)](#tech-stack)
+[![Open Source](https://img.shields.io/badge/Open%20Source-100%25%20Local%20%26%20Free-16A34A.svg)](#open-source--technical-disclosure)
 [![Assisted by Google AI Studio](https://img.shields.io/badge/Built%20with-Google%20AI%20Studio-4285F4.svg)](#author--ai-assistance-disclosure)
 
-> **Open-Source Author & AI Disclosure:** Created by **Joshua M. Cister** _(CCS Faculty, University of the Immaculate Conception – Davao & Software Developer)_ · Designed and developed with the assistance of **Google AI Studio** · Released under the [MIT License](./LICENSE).
-
-An auditorium-grade, universal raffle draw and winner picker web application featuring a physics-driven **Spin the Wheel** and a real-time **Three.js 3D Broadcast Race** (3D Reindeer, 3D Rubber Ducks, and 3D Starlight Cruisers), complete with reusable event presets and offline session history. **Built for any occasion—not just holidays**—use it for corporate town halls, community meetups, team-building events, fundraisers, birthdays, weddings, conferences, live streams, and seasonal celebrations alike.
-
----
-
-## What This Platform Is All About
-
-**Pro Event Picker** is designed to turn ordinary name draws into engaging, broadcast-quality live stage experiences—whether displayed on a laptop or projected onto a massive auditorium LED screen.
-
-Built originally for institutional gatherings and expanded into a fully universal platform, it gives event organizers complete control over branding, reusable presets, themes, participant rosters, fairness guarantees, winner logs, and archived session history—all running 100% locally in the browser with zero external database dependencies.
+> **Hi there!** **Pro Event Picker** is a free, open-source name picker, **Spin the Wheel**, and **3D Race** app made for **everyone**—no tech skills needed!  
+> Use it for **quizzes, classroom recitations, birthday parties, holiday raffles, giveaways, live streams, team-building games, weddings, and big stage events.**
 
 ---
 
-## Key Features
 
-### Dual Interactive Draw Modes
+## 🌟 What's New
 
-1. **Physics-Based Spin the Wheel**
-   - Smooth viscous-drag deceleration with critically damped spring physics on the 12 o'clock clapper pointer.
-   - Supports small rosters up to 350+ entries with automatic typography scaling, segment spotlighting, and an **enlarged LED-readable live name marquee** directly beneath the wheel.
-   - Custom wheel segment color palettes and per-participant swatch overrides.
-2. **Three.js 3D Broadcast Race**
-   - Every active participant races simultaneously using GPU-instanced 3D models (`THREE.InstancedMesh`).
-   - Three selectable 3D worlds & characters:
-     - **3D Reindeer** — Snowy alpine village with timber chalets, glowing windows, street lamps, evergreen hills, and a landmark clock tower.
-     - **3D Rubber Ducks** — Animated flowing river canal with stone embankment walls, water wakes, and riverside cottages.
-     - **3D Starlight** — Formal dark starlight boulevard with illuminated arches and sweeping cruisers.
-   - Automatic broadcast director camera with manual angle switching (**Broadcast**, **Follow Lead**, **Aerial Map**, **Finish Cam**), floating Top 5 3D-projected leader tags, and a live full-crowd minimap.
+Here is what has been added and improved in the latest updates:
 
-### Fairness & Roster Management
 
-- **Cryptographically Uniform Odds**: Uses `crypto.getRandomValues` so every active entry has an exact `1/N` probability of winning.
-- **Excel & CSV Auto-Import**: Upload `.xlsx`, `.xls`, or `.csv` files; Row 1 headers (such as `Name` and `Department` / `Team`) are automatically detected and previewed before importing. Department/team is completely optional.
-- **Duplicate Name Safeguards**: Automatically flags duplicates both inside uploaded spreadsheets and against the active roster, with one-click duplicate skipping or manual inspection.
-- **Manual Entry, Bulk Paste & Template**: Add single entries, paste tab/comma-separated lists, or download a pre-formatted Excel template.
-- **Winner Verification & Log**: Keep winners in the pool, remove winners manually, mark absent/wrong draws as void, return past winners to the pool anytime, and export the Winners Log to **Excel (`.xlsx`)** or **CSV**.
-
-### Smart Celebration Messages
-
-- **Automatic No-Department Rephrasing**: If a drawn participant has no department or team (blank or placeholder values such as `N/A`, `None`, `-`, or `General Pool`), the app automatically hides the department subtitle and rephrases the Winner Celebration Message naturally without mentioning a department or team.
-- **Dual Editable Templates & Live Previews**: Edit both the standard template (`{name}`, `{department}`) and the no-department template (`{name}`) under **Customize → Message**, with a one-click **Auto-rephrase** sync and side-by-side live previews.
-- **Inline Editing on Stage**: Edit any drawn winner's celebration message directly inside the Winner Celebration Modal; edits automatically sync to the Winners Log and spreadsheet exports.
-
-### Reusable Event Presets & Offline Session History
-
-- **Custom Event Presets Library**: Save your current event setup (titles, tagline, celebration messages, stage theme, wheel palette, ambient effect, 3D race style, and optionally your current logo/icon) as a named reusable preset stored offline in IndexedDB. Load, update/overwrite, delete, or export/import presets as portable **`.json`** files without affecting your participant roster.
-- **Offline Raffle Session History (`History` Tab)**: Archive complete snapshots of your active participants and recorded winners at any time. Inspect past session stats and winner lists, restore an archived session for multi-day events, re-export Excel/CSV reports from past draws, and export/import full **`.json`** history backups to move between laptops offline.
-
-### Universal Customization & Stage Controls
-
-- **Branding**: Edit the golden script header, main stage headline, subtitle, winner modal greeting, and footer tagline live.
-- **Emblems & Square Logo Upload**: Choose from 8 built-in universal/holiday icons (Gala Star Crest, Cute Santa, Reindeer, Snowflake, Gift Box, Golden Trophy, Academic Laurel, Celebration Burst) or upload any custom square (`1:1`) logo with built-in aspect check and center-crop helper.
-- **Themes & Gradients**: Switch between 6 curated stage themes or pick custom Stage Glow, Backdrop, and Accent colors.
-- **Stage Atmosphere & Audio**: Toggle **Sparkles**, **Snow**, **Petals**, or **Off**; synthesized Web Audio ticks, sleigh bells, launch whooshes, and celebration fanfare + theme-matched confetti burst above the Winner Modal.
-- **Clean LED Projection Mode**: Click the top-right floating emblem (or press `H`) to hide all buttons, navigation, and management drawers for a clean stage display.
+- **2-Step Quick Setup Wizard & One-Click Occasion Templates** — When you first open the app, pick your vibe (_Classroom_, _Birthday & Party_, _Corporate / Gala_, _Holiday Party_, _Giveaway / Stream_, or _Team & Workshop_) and paste your names to jump right in. You can reopen it anytime from **Customize → Branding → Setup Wizard**.
+- **4 Fun 3D Race Modes & Selectable Worlds** — Watch every name race live in 3D:
+  - **3D Reindeer** (_Alpine Snow Village_ or _Northern Lights_)
+  - **3D Ducks** (_Sunny Village River_ or _Sunset Lagoon_)
+  - **3D Car Race** (_Night City_, _Desert Canyon_, or _Neon Synthwave_) — _replaces the old Starlight mode_
+  - **3D Marble Run** (_Candy Land_ or _Outer Space_)
+- **Pick Multiple Winners at Once** — Use the **Winners (− / +)** counter next to the draw button to pick 2, 3, or more winners in one go.
+  - On the **Wheel**, winners are drawn one after another automatically.
+  - On the **3D Race**, you get a **Final Placements** podium showing 1st, 2nd, 3rd place and beyond—with quick buttons to keep, remove, or void/restore any winner.
+- **Bright Light Modes & More Themes** — Now includes **10 stage themes** (including 3 bright light modes for classrooms and daytime parties, plus _Neon Arcade Party_ for streams) and **8 wheel color palettes**.
+- **Custom Fonts, Text Size & Readability Check** — Pick friendly fonts for headings, body text, and script titles, adjust text size (**80%–140%**), and choose a custom text color with an automatic low-contrast warning.
+- **Custom Group Labels** — Change the secondary column label to match your event (_Department_, _Section_, _Team_, _Table_, _Group / Team_, or **Hide field** if you only have names).
+- **New `Pacing` Tab & Live Race Controls** — Fine-tune spin/race length and volume under **Customize → Pacing**, plus live **Speed (`0.5×–2×`)**, **Graphics Quality**, and **Theater Mode** fullscreen right on the 3D race track.
+- **Render Hosting Ready & ES Module Update** — Added `render.yaml` for easy static deployment on Render and updated `vite.config.ts` to use `import.meta.dirname`.
 
 ---
 
-## Tech Stack
 
-| Layer                   | Technology                                                                                                                                                                                         |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Framework**           | React 19 + TypeScript                                                                                                                                                                              |
-| **Build Tool**          | Vite 8                                                                                                                                                                                             |
-| **Styling**             | Tailwind CSS v4                                                                                                                                                                                    |
-| **3D Engine**           | Three.js (`WebGLRenderer`, `InstancedMesh`, `RoomEnvironment`)                                                                                                                                     |
-| **Spreadsheets**        | SheetJS (`xlsx`) for `.xlsx`, `.xls`, and `.csv` parsing & export                                                                                                                                  |
-| **Animations & Icons**  | Motion (`motion/react`), Lucide React                                                                                                                                                              |
-| **Audio**               | Procedural Web Audio API synthesizer (zero external audio files)                                                                                                                                   |
-| **Offline Persistence** | Browser **IndexedDB** (custom presets & session history archives with automatic `localStorage` fallback), **`localStorage`** (live state auto-save), and portable **`.json`** backup export/import |
+## 💡 What You Can Use It For
 
----
 
-## Specs & Compatibility
+- **Quizzes & Classrooms** — Call on students fairly using the bright _Classroom_ look, easy-to-read fonts, and _Section_ labels.
+- **Parties & Birthdays** — Run prize giveaways and party games with cheerful pastel colors, falling petals, and fun races.
+- **Raffles & Fundraisers** — Draw one or many winners transparently on a laptop, TV, or big LED projector screen.
+- **Live Streams & Gaming Nights** — Match the energy with the _Neon Arcade Party_ theme, _3D Car Race_, and instant chat shoutouts.
+- **Workshops & Team Meetings** — Pick volunteers, icebreaker order, or standup speakers in seconds.
+- **Holiday & Company Events** — Upload your logo, switch to _Corporate / Gala_ or _Holiday Party_, and export the official winners list to Excel.
 
-### Development / Local Host Requirements
-
-- **Node.js**: `v18.18+` or `v20+` LTS recommended
-- **Package Manager**: `npm` (comes with Node.js) or `bun`
-- **Disk Space**: ~150 MB (including `node_modules`)
-
-### Browser & Device Compatibility
-
-| Platform                              | Compatibility                            | Notes                                                                                                                       |
-| :------------------------------------ | :--------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| **Desktop (Windows / macOS / Linux)** | Full Support                             | Chrome 100+, Edge 100+, Firefox 100+, Safari 16+                                                                            |
-| **Tablets & Mobile**                  | Supported                                | Responsive layout; touch-friendly canvas draw trigger                                                                       |
-| **External Projectors / LED Walls**   | Optimized                                | Built-in Fullscreen toggle + Clean LED Projection Mode (`H`)                                                                |
-| **Graphics / 3D Race**                | WebGL 2.0 (with Software WebGL fallback) | Hardware GPU recommended for 60fps 3D shadow maps; automatically adapts pixel ratio and shadows on software/low-GPU devices |
-| **Offline Storage**                   | IndexedDB + `localStorage`               | Stores large rosters, multiple session archives, and custom logos offline with portable `.json` export/import               |
-
-> **Offline Event Tip**: Once loaded or built locally, all core raffle logic, 3D geometries, textures, sound effects, presets, and history archives run 100% offline in the browser (only Google Fonts load from CDN if online, falling back gracefully to system serif/sans fonts offline).
 
 ---
 
-## Local Setup & Installation
 
-### 1. Clone the Repository
+## 🧭 Simple Guide: How to Use & Navigate
+
+  You don't need to install anything or create an account to use the web app. Everything saves automatically right inside your browser!
+
+
+### Step 1: Quick Setup (First Time)
+
+When you open the app, a friendly **2-step Quick Setup** pops up:
+
+1. **Pick your occasion** (like _Classroom_, _Birthday & Party_, or _Corporate / Gala_). This automatically sets colors, fonts, and wording for you.
+2. **Paste your list of names** (one per line) and choose **Spin the Wheel** or **3D Race**, plus how many winners you want. Leave the box blank if you just want to test with sample names!
+3. Click **Launch Stage**. _(You can skip this or reopen it later anytime under **Customize → Branding → Setup Wizard**.)_
+
+
+### Step 2: Navigating the Screen
+
+The screen is split into two simple areas:
+
+- **Left / Main Stage** — Where the Wheel or 3D Race lives, with the big **Spin the Wheel / Start Race** button, the **Winners (− / +)** counter, **Shuffle**, **Sound**, and **Effects** buttons.
+- **Right Panel (4 Easy Tabs):**
+  1. **Entries** — Add, edit, remove, or search participants.
+  2. **Winners** — View everyone who has won, undo or void a draw, and download your winners list.
+  3. **History** — Save snapshots of your event and revisit past draws (great for multi-day events!).
+  4. **Customize** — Change how everything looks, sounds, and reads.
+
+
+### Step 3: Adding Your Names (`Entries` Tab)
+
+You have three easy ways to add people:
+
+- **Type one by one** — Great for last-minute guests.
+- **Bulk Paste** — Paste a list straight from Notepad, Google Docs, or chat. Groups/teams are optional (you can paste just names, or `Name - Team` / `Name, Team`).
+- **Import Excel / CSV** — Click **Import Excel / CSV** to upload `.xlsx`, `.xls`, or `.csv` files.
+  - The app automatically detects your columns (like `Name` and `Group / Team`) and lets you preview them first.
+  - **Duplicate Check:** If the same name appears twice, the app flags it so you can double-check or skip duplicates in one click.
+  - Click the small color dot next to any name to give them a custom color on the wheel or race track!
+
+
+### Step 4: Making It Yours (`Customize` Tab)
+
+The **Customize** tab is neatly organized into **4 sub-tabs**:
+
+- **Branding** — Apply a _Quick Occasion Template_, reopen the _Setup Wizard_, save/load your own **Event Presets** (`.json` files you can share between laptops), rename the group label (_Department_, _Section_, _Team_, _Table_, or hide it), edit your titles, and pick a built-in icon or upload your own square (`1:1`) logo.
+- **Theme** — Choose from 10 light & dark stage themes (or pick your own custom colors), select a **Wheel Palette**, pick your **3D Race** style, turn on **Sparkles / Snow / Petals / Off**, and tweak **Fonts & Text** (font styles, text color with contrast warning, and text size).
+- **Message** — Customize the congratulations message shown when someone wins. Use `{name}` and `{department}` placeholders. If a winner has no group/team, the app **automatically uses the cleaner no-group message** so it never reads awkwardly!
+- **Pacing** — Adjust how long the wheel spins (`4–12s`), how long the 3D race lasts (`5–30s`), and the sound effects volume.
+
+### Step 5: Running the Draw on Stage
+
+1. Choose **Spin the Wheel** or **3D Race** at the top of the stage.
+2. _(Optional)_ Set the **Winners (− / +)** counter if you want to pick more than one winner.
+3. Click **Spin the Wheel** / **Start Race**, press **`Space`**, or click directly on the wheel/track.
+4. **While racing in 3D**, you can switch camera angles (**Broadcast**, **Follow Lead**, **Aerial Map**, **Finish Cam**), change the **Scenery** world, adjust live **Speed (`0.5×–2×`)**, lower **Quality** if running on an older laptop, or enter full-screen **Theater Mode**!
+5. When a winner is announced:
+   - Click **Edit message** to change the on-screen note right on the spot (optional).
+   - **Keep in Pool & Continue** — Logs the winner and lets them keep playing.
+   - **Remove Winner from Pool** — Logs the winner and takes them out of the next draw.
+   - **Winner Absent or Wrong Draw?** — Marks the entry as `Absent / Voided` so you keep an honest record while keeping everyone else fair.
+   - _(Multi-winner 3D races open the **Final Placements** podium so you can handle all winners together or void/restore any single person.)_
+
+### Step 6: Going Fullscreen / Clean Display Mode
+
+Showing this on a projector, TV, or live stream?
+
+- Click the **top-right emblem button** (or press **`H`**) to hide all buttons and menus for a clean, distraction-free stage display.
+- Press **`H`** again anytime to bring the controls back.
+
+### Step 7: Saving & Exporting Results
+
+- **Winners Tab** — Export your official winner list as **Excel (`.xlsx`)** or **CSV**, return any winner back to the pool, or mark a draw void.
+- **History Tab** — Click **Save Current Session** to save a full offline backup (all names + all winners). You can view past events, **Restore** them later, re-export spreadsheets, or download/upload **`.json`** backup files to move your event to another computer.
+
+---
+
+## ⌨️ Keyboard Shortcuts
+
+| Key                     | What It Does                                                                                                                                                                                       |
+| :---                    | :---                                                                                                                                                                                               |
+| **`Space`**             | Start the draw (Spin the Wheel or start the 3D Race)                                                                                                                                               |
+| **`H`**                 | Toggle **Clean Display Mode** (hide or show all menus & buttons)                                                                                                                                   |
+| **`F`**                 | Toggle **Theater Mode** fullscreen (while in the 3D Race)                                                                                                                                          |
+| **`Esc`**               | Close open popups or exit Theater Mode                                                                                                                                                             |
+
+---
+
+## 🔓 Open-Source & Technical Disclosure
+
+Because this project is **open source**, here is a clear and honest look at how it works behind the scenes:
+
+### Privacy & Offline Storage
+
+- **No backend database or tracking:** Pro Event Picker runs **100% inside your web browser**. Your participant names, logos, presets, and winner logs are **never uploaded** to any server.
+- **Local persistence:** Live settings, rosters, and winners auto-save to `localStorage`. Larger custom presets and archived session histories are stored in **IndexedDB** (with automatic `localStorage` fallback). You can also export/import portable `.json` files anytime.
+- **Internet usage:** Once loaded (or built locally), all draw logic, 3D graphics, and synthesized sound effects work **completely offline**. Only optional Google Fonts load from Google's CDN when online (falling back smoothly to system fonts if you're offline).
+
+### Fairness & Randomness
+
+- Winner selection uses the browser's built-in **`crypto.getRandomValues`** (cryptographically strong pseudo-random number generator) so every active entry has an exact, unbiased `1/N` chance of winning.
+- In 3D races, the winner(s) are selected fairly at launch using the same cryptographic RNG, and the visual physics/camera choreography smoothly plays out that outcome on screen.
+
+### Tech Stack
+
+> | Layer | Technology |
+> | :--- | :--- |
+> | **Frontend Framework** | React 19 + TypeScript |
+> | **Build Tool** | Vite 8 + Tailwind CSS v4 |
+> | **3D Graphics Engine** | Three.js (`WebGLRenderer`, GPU-instanced `InstancedMesh`, curved & straight race engines) |
+> | **Spreadsheets** | SheetJS (`xlsx`) for `.xlsx`, `.xls`, and `.csv` import & export |
+> | **Motion & Icons** | Motion (`motion/react`), Lucide React |
+> | **Sound Effects** | Procedural Web Audio API synthesizer (no external audio files) |
+> | **Offline Storage** | IndexedDB + `localStorage` + portable `.json` backups |
+
+### Running It Locally (For Developers & Self-Hosting)
+
+**Requirements:** Node.js `v18.18+` (`v20+` LTS recommended) and `npm` (or `bun`).
 
 ```bash
+# 1. Clone the repository
 git clone https://github.com/jcister/pro-event-picker.git
 cd pro-event-picker
-```
 
-### 2. Install Dependencies
-
-```bash
+# 2. Install dependencies
 npm install
-```
 
-### 3. Run Locally (Development Mode)
-
-```bash
+# 3. Start the local dev server
 npm run dev
 ```
 
-Open your browser and visit `http://localhost:3000`.
-
-### 4. Build for Production (Optional)
-
-To bundle a fast static build for hosting or offline event laptops:
+Then open `http://localhost:3000` in your browser.
 
 ```bash
+# Build a static production bundle (in ./dist)
 npm run build
+
+# Preview the production build locally
 npm run preview
-```
 
-### 5. Type-Check / Lint
-
-```bash
+# Run TypeScript type checks
 npm run lint
 ```
 
----
+**Browser Compatibility:** Works best on modern Chrome 100+, Edge 100+, Firefox 100+, and Safari 16+. Responsive on tablets and phones. The 3D Race uses WebGL 2.0 and includes automatic quality/software-WebGL scaling for laptops without a dedicated GPU.
 
-## How to Use
+**Deploying to Render:** This repo includes a ready-to-use `render.yaml` static site configuration (`npm install && npm run build`, publishing `./dist`).
 
-### Step 1: Load Your Participants
-
-1. Open the **Entries** tab in the right-hand panel (comes pre-loaded with 5 sample entries so you can test right away).
-2. Click **Import Excel / CSV** to upload your own roster (`.xlsx`, `.xls`, or `.csv`).
-   - Make sure Row 1 contains headers like `Name` and `Group / Team` (or click **Template** to download a sample sheet). Group/team is optional and can be left blank.
-   - Confirm the detected columns and review any flagged duplicate names before clicking **Import**.
-3. Use **Add Entry** or **Bulk Paste** for last-minute additions, or click the color dot beside any participant to customize their wheel/racer color.
-
-### Step 2: Customize Branding, Presets & Theme
-
-1. Open the **Customize** tab:
-   - **Branding**:
-     - Use **Event Presets** to click **Save Current** and save your active setup as a reusable preset (optionally bundling your logo), or **Import / Backup** presets as `.json` files.
-     - Update the top script title, main headline, subtitle, winner modal greeting, footer tagline, and wheel center emblem (pick a preset icon or upload a `1:1` square logo).
-   - **Theme**: Pick a stage color theme or enable **Custom Gradient & Accent**, choose the ambient particle effect (**Sparkles**, **Snow**, **Petals**, **Off**), select your **3D Race Character & World**, and choose a **Wheel Segment Palette**.
-   - **Message**: Customize both the standard winner celebration message (`{name}`, `{department}`) and the **When No Group / Team** rephrased message (`{name}`), verify both in **Live Preview**, adjust spin/race duration sliders, and test the fanfare volume.
-
-### Step 3: Run the Draw on Stage
-
-1. Choose **Spin the Wheel** or **3D Race** above the stage.
-2. When projecting to an audience, click the **top-right floating emblem** (or press `H`) to hide all control panels and buttons, and optionally click the fullscreen icon.
-3. Launch a draw by clicking **Spin the Wheel** / **Start Race**, pressing `Space`, or clicking directly on the wheel/3D track.
-4. On the winner celebration modal, you can optionally click **Edit message** to customize the displayed message on the spot, then choose:
-   - **Keep in Pool & Continue** — Logs the winner and keeps them eligible for future prizes.
-   - **Remove Winner from Pool** — Logs the winner and removes them from subsequent draws.
-   - **Winner Absent or Wrong Draw?** — Marks the record as `Absent / Voided` in the log while keeping them in the pool.
-
-### Step 4: Export Winners & Archive Session History
-
-- **Winners Tab**: Return any winner to the pool, toggle void/absent status, click **Export Excel** / **Export CSV** for the official winners spreadsheet, or click **Save to History** to archive the draw.
-- **History Tab**: Click **Save Current Session** to store a full offline snapshot (participants + winners). From any saved session you can **Inspect** details, **Restore Session** to resume a multi-day draw, export **Excel / CSV** winner reports, or **Backup / Import** full **`.json`** archives across devices.
-
----
-
-## Keyboard Shortcuts
-
-| Shortcut | Action                                                                 |
-| :------- | :--------------------------------------------------------------------- |
-| `Space`  | Launch the active draw (Spin Wheel or Start 3D Race)                   |
-| `H`      | Toggle Clean LED Projection Mode (show/hide all controls & side panel) |
-
----
-
-## Project Structure
+### Project Structure
 
 ```text
 pro-event-picker/
-├── index.html                        # Entry HTML & Google Fonts
+├── index.html                        # Entry HTML & base Google Fonts
 ├── LICENSE                           # MIT Open-Source License
-├── package.json                      # Dependencies & npm scripts
-├── vite.config.ts                    # Vite + Tailwind v4 configuration
+├── render.yaml                       # Static deployment config for Render
+├── package.json                      # Dependencies & scripts
+├── vite.config.ts                    # Vite + Tailwind v4 config (using import.meta.dirname)
 └── src/
-    ├── App.tsx                       # Main stage, state, offline presets/history wiring & shortcuts
-    ├── index.css                     # Dynamic CSS theme variables & styling
-    ├── types/raffle.ts               # Core types, stage themes, palettes, UIC preset & sample roster
+    ├── App.tsx                       # Main stage, state, multi-winner logic & shortcuts
+    ├── index.css                     # Theme CSS variables & light/dark styling
+    ├── types/raffle.ts               # Core types, 10 stage themes & 8 wheel palettes
     ├── three/
-    │   ├── raceGeometry.ts           # Procedural 3D village, terrain, arches & racer meshes
-    │   └── raceEngine.ts             # Three.js WebGL broadcast camera, physics & minimap loop
+    │   ├── curvedRaceEngine.ts       # Curved 3D engines (Cars, Marbles, Reindeer, Ducks) + scenery
+    │   ├── raceEngine.ts             # Base 3D race types, quality & WebGL helpers
+    │   └── raceGeometry.ts           # Procedural 3D meshes, terrain & props
     ├── components/
-    │   ├── SpinWheelCanvas.tsx       # 2D HTML5 Canvas wheel with physics & LED marquee
-    │   ├── ReindeerRaceCanvas.tsx    # 3D Broadcast Race viewport, leader tags & minimap HUD
-    │   ├── ManagementDrawer.tsx      # Entries, Winners Log, History & 3-tab Customize studio
-    │   ├── PresetLibrarySection.tsx  # Built-in & custom event presets + .json import/export
-    │   ├── HistoryPanel.tsx          # Offline session archive, inspection, restore & backups
-    │   ├── SpreadsheetImportModal.tsx# Row-1 header detection & duplicate checker modal
-    │   ├── WinnerCelebrationModal.tsx# Dynamic winner modal with inline message edit & pool actions
-    │   ├── AmbientSnowCanvas.tsx     # Ambient Sparkles / Snow / Petals particle layer
-    │   └── ConfettiCanvas.tsx        # Theme-matched burst & cascading confetti layer
+    │   ├── OnboardingModal.tsx       # 2-step first-time Quick Setup wizard
+    │   ├── SpinWheelCanvas.tsx       # 2D HTML5 Canvas wheel with physics & live marquee
+    │   ├── ReindeerRaceCanvas.tsx    # 3D Race viewport, camera, scenery, speed & Theater Mode HUD
+    │   ├── PlacementModal.tsx        # Multi-winner 3D Race podium & rankings modal
+    │   ├── WinnerCelebrationModal.tsx# Single-winner modal with inline message edit
+    │   ├── ManagementDrawer.tsx      # Entries, Winners, History & 4-tab Customize studio
+    │   ├── PresetLibrarySection.tsx  # Custom event presets + .json import/export
+    │   ├── TypographyControls.tsx    # Fonts, text size & contrast checker controls
+    │   ├── HistoryPanel.tsx          # Offline session archive, inspect, restore & backups
+    │   ├── SpreadsheetImportModal.tsx# Excel/CSV column preview & duplicate checker
+    │   ├── AmbientSnowCanvas.tsx     # Sparkles / Snow / Petals ambient particle layer
+    │   └── ConfettiCanvas.tsx        # Theme-matched confetti burst
     └── utils/
         ├── audio.ts                  # Procedural Web Audio API sound effects
-        ├── offlineDb.ts              # IndexedDB + fallback storage & .json preset/history I/O
-        ├── sampleIcons.ts            # Built-in universal & seasonal SVG emblems
-        ├── spreadsheet.ts            # Excel/CSV parsing, duplicate analysis & export
-        └── storage.ts                # localStorage persistence, smart message rephrasing & RNG
+        ├── fonts.ts                  # Dynamic Google Font loader & font presets
+        ├── occasions.ts              # 6 Quick Occasion templates, labels & contrast helpers
+        ├── offlineDb.ts              # IndexedDB storage & .json preset/history I/O
+        ├── sampleIcons.ts            # Built-in universal & seasonal SVG icons
+        ├── spreadsheet.ts            # Excel/CSV parsing, duplicate checks & export
+        └── storage.ts                # localStorage helpers, message rephrasing & crypto RNG
 ```
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-Contributions, feature ideas, custom 3D racer themes, and bug fixes are welcome!
+Found a bug, have a fun idea for a new 3D race or quiz feature, or want to add a theme? Contributions are always welcome!
 
-1. Fork the repository (`https://github.com/jcister/pro-event-picker`)
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m "Add your feature"`)
-4. Push to your branch and open a Pull Request
+5. Fork this repository: `https://github.com/jcister/pro-event-picker`
+6. Create a new branch: `git checkout -b feature/my-awesome-idea`
+7. Make your changes and commit: `git commit -m "Add my awesome idea"`
+8. Push and open a Pull Request!
 
 ---
 
@@ -235,13 +251,13 @@ Contributions, feature ideas, custom 3D racer themes, and bug fixes are welcome!
 
 **Author & Maintainer:** **Joshua M. Cister**  
 _College of Computer Studies (CCS) Faculty — University of the Immaculate Conception (UIC), Davao City, Philippines & Software Developer_  
-Repository: [`https://github.com/jcister/pro-event-picker.git`](https://github.com/jcister/pro-event-picker.git)
+Repository: [https://github.com/jcister/pro-event-picker](https://github.com/jcister/pro-event-picker)
 
 **AI Development Disclosure:**  
-This application was designed, iterated, and built with the assistance of **Google AI Studio** for rapid prototyping, UI/UX refinement, Three.js 3D procedural scene engineering, and TypeScript/React code generation under the author's direction and specifications.
+This open-source project was designed, iterated, and developed with the assistance of **Google AI Studio** for rapid prototyping, UI/UX refinement, Three.js 3D scene engineering, and TypeScript/React code generation under the author's direction and review.
 
 ---
 
 ## License
 
-This project is open source and licensed under the **[MIT License](./LICENSE)** — feel free to use, modify, and adapt it for your own events, schools, or organizations with attribution.
+Released under the **[MIT License](./LICENSE)** — free to use, share, tweak, and remix for your classes, parties, streams, charities, and organizations. Enjoy the draw! 🎊
