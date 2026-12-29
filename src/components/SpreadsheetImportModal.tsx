@@ -46,7 +46,7 @@ export function SpreadsheetImportModal({
       aria-modal="true"
       aria-labelledby="import-modal-title"
     >
-      <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border border-[#F2A7BE]/20 bg-[#1B0E15] shadow-[0_28px_80px_rgba(0,0,0,0.7)] overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-2xl border border-[#F2A7BE]/20 bg-[#1B0E15] shadow-[0_28px_80px_rgba(0,0,0,0.7)] overflow-hidden">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#F2A7BE]/14 shrink-0">
           <div>
@@ -296,7 +296,7 @@ export function SpreadsheetImportModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-[#F2A7BE]/14 bg-[#140A10] flex items-center justify-end gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-t border-[#F2A7BE]/14 bg-[#140A10] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onCancel}
@@ -308,7 +308,7 @@ export function SpreadsheetImportModal({
             type="button"
             disabled={finalToImport.length === 0}
             onClick={() => onConfirmImport(finalToImport, importMode)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg gala-primary-btn disabled:opacity-40 text-sm font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg gala-primary-btn disabled:opacity-40 text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <CheckCircle2 className="w-4 h-4" />
             Import {finalToImport.length}{' '}

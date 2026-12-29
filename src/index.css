@@ -193,6 +193,14 @@
   background: color-mix(in srgb, var(--stage-accent-soft) 42%, transparent);
 }
 
+/* Lock stage to single viewport height only on spacious desktop/projector displays */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .stage-viewport-lock {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -4,10 +4,12 @@ import {
   Play,
   RotateCw,
   Shuffle,
+  SlidersHorizontal,
   Snowflake,
   Sparkles,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AmbientSnowCanvas } from './components/AmbientSnowCanvas';
@@ -96,7 +98,9 @@ export default function App() {
   const [drawMode, setDrawMode] = useState<DrawMode>('wheel');
   const [drawState, setDrawState] = useState<DrawState>('IDLE');
   const [activeDrawerTab, setActiveDrawerTab] = useState<DrawerTab>('participants');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
+  const [autoHidden, setAutoHidden] = useState(false);
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
   const [raceTheater, setRaceTheater] = useState(false);
   const [batch, setBatch] = useState<{ total: number; picked: string[] } | null>(null);
@@ -262,16 +266,31 @@ export default function App() {
   // Auto-hide side navigation / controls while a draw is running, restore when finished
   useEffect(() => {
     if (drawState === 'RUNNING' || drawState === 'PHOTO_FINISH') {
+      setMobileDrawerOpen(false);
       if (!controlsHidden) {
         autoHiddenRef.current = true;
+        setAutoHidden(true);
         setControlsHidden(true);
       }
     } else if (drawState === 'IDLE' && autoHiddenRef.current && !batch && !autoNext) {
       autoHiddenRef.current = false;
+      setAutoHidden(false);
       setControlsHidden(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawState, batch, autoNext]);
+
+  // Close mobile management drawer with Escape key
+  useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [mobileDrawerOpen]);
+
+  const isManualCleanMode = controlsHidden && !autoHidden;
 
   const placementRecords = useMemo(
     () =>
@@ -691,7 +710,7 @@ export default function App() {
   return (
     <div
       style={stageThemeVars}
-      className="min-h-screen lg:h-dvh lg:overflow-hidden gala-stage-bg text-[var(--text-main)] relative flex flex-col"
+      className="min-h-screen stage-viewport-lock gala-stage-bg text-[var(--text-main)] relative flex flex-col"
     >
       {/* Dynamic Ambient Stage Effects Layer (Sparkles / Snow / Petals / Off) */}
       <AmbientSnowCanvas
@@ -707,11 +726,75 @@ export default function App() {
         colors={resolvedTheme.confettiColors}
       />
 
-      {/* Floating Side Emblem Control: toggles hiding/showing all buttons, navigation, participants panel, and stage toolbar */}
-      <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex flex-col items-center gap-2.5">
+      {/* Mobile & Tablet Top Utility Bar (non-overlapping on < lg when controls are visible, drawer closed, and not in 3D theater) */}
+      {!controlsHidden && !mobileDrawerOpen && !raceTheater && (
+        <div className="relative z-20 lg:hidden w-full max-w-[1440px] mx-auto px-4 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(true)}
+            className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-black/35 hover:bg-black/50 border border-white/15 text-xs font-semibold text-[var(--text-main)] backdrop-blur-md transition-colors"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--stage-gold)]" />
+            <span>Manage</span>
+            <span className="font-mono text-[11px] text-[var(--stage-gold)]">
+              ({activeParticipants.length})
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleBrowserFullscreen}
+              title={isBrowserFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+              aria-label={isBrowserFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+              className="w-10 h-10 rounded-full bg-black/45 hover:bg-black/65 border border-[var(--stage-gold)]/40 text-[var(--stage-gold)] flex items-center justify-center shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)]"
+            >
+              {isBrowserFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                autoHiddenRef.current = false;
+                setAutoHidden(false);
+                setControlsHidden(true);
+              }}
+              title="Hide all buttons, navigation, and panels for LED stage display (H)"
+              aria-label="Hide all buttons, navigation, and management panel"
+              aria-pressed={controlsHidden}
+              className="w-10 h-10 rounded-full p-0.5 bg-gradient-to-br from-[#F5DDA4] via-[#C99C4E] to-[#7D5620] shadow-md transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)]"
+            >
+              <span className="w-full h-full rounded-full bg-[#FAF6F7] flex items-center justify-center overflow-hidden p-0.5">
+                <img
+                  src={activeLogoUrl}
+                  alt="Event Emblem — Hide stage controls"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover rounded-full"
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Side Emblem Control: always visible on lg+, and visible on mobile/tablet when controls are hidden (hidden in 3D theater fullscreen) */}
+      {!raceTheater && (
+      <div
+        className={`fixed top-3 right-3 sm:top-6 sm:right-6 z-30 flex-col items-center gap-2.5 ${
+          controlsHidden ? 'flex' : 'hidden lg:flex'
+        }`}
+      >
         <button
           type="button"
-          onClick={() => setControlsHidden((prev) => !prev)}
+          onClick={() => {
+            autoHiddenRef.current = false;
+            setAutoHidden(false);
+            setControlsHidden((prev) => !prev);
+          }}
           title={
             controlsHidden
               ? 'Show controls, navigation, and management panel (H)'
@@ -723,7 +806,7 @@ export default function App() {
               : 'Hide all buttons, navigation, and management panel'
           }
           aria-pressed={controlsHidden}
-          className={`group relative w-12 h-12 sm:w-13 sm:h-13 rounded-full p-0.5 bg-gradient-to-br from-[#F5DDA4] via-[#C99C4E] to-[#7D5620] shadow-[0_8px_28px_rgba(0,0,0,0.6)] transition-all duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)] ${
+          className={`group relative w-11 h-11 sm:w-13 sm:h-13 rounded-full p-0.5 bg-gradient-to-br from-[#F5DDA4] via-[#C99C4E] to-[#7D5620] shadow-[0_8px_28px_rgba(0,0,0,0.6)] transition-all duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--stage-gold)] ${
             controlsHidden ? 'opacity-50 hover:opacity-100' : 'opacity-100'
           }`}
         >
@@ -753,11 +836,12 @@ export default function App() {
           </button>
         )}
       </div>
+      )}
 
       {/* Main Content Workspace */}
       <main
         id="stage"
-        className="relative z-10 flex-1 lg:min-h-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-4 flex flex-col justify-center"
+        className={`relative ${mobileDrawerOpen || raceTheater ? 'z-40' : 'z-10'} flex-1 lg:min-h-0 w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2 pb-4 sm:py-4 flex flex-col justify-center`}
       >
         <div
           className={`grid gap-6 lg:gap-7 items-start lg:h-full lg:min-h-0 lg:items-stretch ${
@@ -819,13 +903,13 @@ export default function App() {
 
             {/* Interactive Draw Mode Switcher (hidden in Clean LED Projection Mode) */}
             {!controlsHidden && (
-              <div className="shrink-0 mt-3 lg:mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                <div className="inline-flex items-center p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
+              <div className="shrink-0 mt-3 lg:mt-2.5 w-full flex flex-wrap items-center justify-center gap-2">
+                <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => setDrawMode('wheel')}
-                    className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
+                    className={`min-h-[38px] sm:min-h-[36px] px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
                       drawMode === 'wheel'
                         ? 'gala-primary-btn shadow-sm'
                         : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -837,7 +921,7 @@ export default function App() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => setDrawMode('reindeer')}
-                    className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
+                    className={`min-h-[38px] sm:min-h-[36px] px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
                       drawMode === 'reindeer'
                         ? 'gala-primary-btn shadow-sm'
                         : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -849,7 +933,7 @@ export default function App() {
 
                 {/* Quick 3D Racer & World Switcher when in 3D Race Mode */}
                 {drawMode === 'reindeer' && (
-                  <div className="inline-flex items-center p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
+                  <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
                     {quickRaceThemes.map((rt) => (
                       <button
                         key={rt.id}
@@ -858,7 +942,7 @@ export default function App() {
                         onClick={() =>
                           setSettings((prev) => ({ ...prev, raceTheme: rt.id }))
                         }
-                        className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap disabled:opacity-50 ${
+                        className={`min-h-[34px] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 ${
                           settings.raceTheme === rt.id
                             ? 'bg-white/14 text-[var(--stage-gold)]'
                             : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -908,6 +992,7 @@ export default function App() {
                   goldColor={resolvedTheme.gold}
                   accentSoft={resolvedTheme.accentSoft}
                   controlsHidden={controlsHidden}
+                  hideBroadcastControls={isManualCleanMode}
                   onTheaterChange={setRaceTheater}
                   winnerCount={settings.winnerCount}
                   onRaceFinished={handleRaceFinished}
@@ -950,20 +1035,20 @@ export default function App() {
                     )}
                   </button>
 
-                  <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-black/35 border border-white/14 text-xs text-[#C9AEB7]" title="How many winners to pick in one go (drawn one by one)">
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/35 border border-white/14 text-xs text-[#C9AEB7]" title="How many winners to pick in one go (drawn one by one)">
                     <span>Winners</span>
-                    <button type="button" aria-label="Fewer winners" disabled={isBusy || !!batch || settings.winnerCount <= 1} onClick={() => setSettings((p) => ({ ...p, winnerCount: Math.max(1, p.winnerCount - 1) }))} className="w-6 h-6 rounded-md hover:bg-white/10 disabled:opacity-35">−</button>
+                    <button type="button" aria-label="Fewer winners" disabled={isBusy || !!batch || settings.winnerCount <= 1} onClick={() => setSettings((p) => ({ ...p, winnerCount: Math.max(1, p.winnerCount - 1) }))} className="w-8 h-8 sm:w-7 sm:h-7 rounded-md hover:bg-white/10 disabled:opacity-35 flex items-center justify-center text-sm">−</button>
                     <input type="number" min={1} max={Math.max(1, activeParticipants.length)} aria-label="Number of winners" disabled={isBusy || !!batch} value={settings.winnerCount} onChange={(e) => { const v = Math.floor(Number(e.target.value)); setSettings((p) => ({ ...p, winnerCount: Math.min(Math.max(1, activeParticipants.length), Math.max(1, Number.isFinite(v) ? v : 1)) })); }} className="w-10 text-center bg-transparent font-mono text-[var(--text-main)] focus:outline-none" />
-                    <button type="button" aria-label="More winners" disabled={isBusy || !!batch || settings.winnerCount >= activeParticipants.length} onClick={() => setSettings((p) => ({ ...p, winnerCount: Math.min(Math.max(1, activeParticipants.length), p.winnerCount + 1) }))} className="w-6 h-6 rounded-md hover:bg-white/10 disabled:opacity-35">+</button>
+                    <button type="button" aria-label="More winners" disabled={isBusy || !!batch || settings.winnerCount >= activeParticipants.length} onClick={() => setSettings((p) => ({ ...p, winnerCount: Math.min(Math.max(1, activeParticipants.length), p.winnerCount + 1) }))} className="w-8 h-8 sm:w-7 sm:h-7 rounded-md hover:bg-white/10 disabled:opacity-35 flex items-center justify-center text-sm">+</button>
                   </div>
 
-                  <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md">
+                  <div className="flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl bg-black/35 border border-white/14 backdrop-blur-md max-w-full">
                     <button
                       type="button"
                       disabled={isBusy || participants.length < 2}
                       onClick={handleShuffleRoster}
                       title="Shuffle active participant order"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 disabled:opacity-35 transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-2 rounded-lg text-xs font-medium text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 disabled:opacity-35 transition-colors whitespace-nowrap"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                       Shuffle
@@ -975,7 +1060,7 @@ export default function App() {
                         setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
                       }
                       title={settings.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                         settings.soundEnabled
                           ? 'text-[var(--stage-gold)] hover:bg-white/5'
                           : 'text-[#C9AEB7]/60 hover:text-[var(--text-main)] hover:bg-white/5'
@@ -993,7 +1078,7 @@ export default function App() {
                       type="button"
                       onClick={handleCycleAmbientEffect}
                       title="Cycle stage ambient effect (Sparkles, Snow, Petals, Off)"
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                         settings.ambientEffect !== 'none'
                           ? 'text-[var(--stage-accent-soft)] hover:bg-white/5'
                           : 'text-[#C9AEB7]/60 hover:text-[var(--text-main)] hover:bg-white/5'
@@ -1009,7 +1094,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <p className="mt-2 lg:mt-1.5 text-[11px] text-[#C9AEB7]/65 text-center">
+                <p className="hidden lg:block mt-2 lg:mt-1.5 text-[11px] text-[#C9AEB7]/65 text-center">
                   Press <span className="font-mono text-[var(--text-main)]/85">Space</span> to draw
                   <span className="mx-2" aria-hidden="true">·</span>
                   Click the emblem on the top-right (or press{' '}
@@ -1019,10 +1104,45 @@ export default function App() {
             )}
           </section>
 
-          {/* COLLAPSIBLE MANAGEMENT & CUSTOMIZATION PANEL (hidden in Clean LED Projection Mode) */}
+          {/* MANAGEMENT & CUSTOMIZATION PANEL: permanent sidebar on lg+, clean slide-over drawer only on < lg (no bottom duplication) */}
           {!controlsHidden && (
-            <div className="lg:col-span-4 w-full lg:h-full lg:min-h-0">
-              <ManagementDrawer
+            <div
+              className={
+                mobileDrawerOpen
+                  ? 'fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm lg:static lg:z-auto lg:block lg:bg-transparent lg:backdrop-blur-none lg:col-span-4 lg:h-full lg:min-h-0'
+                  : 'hidden lg:block lg:col-span-4 w-full lg:h-full lg:min-h-0'
+              }
+              onClick={
+                mobileDrawerOpen
+                  ? (e) => {
+                      if (e.target === e.currentTarget) setMobileDrawerOpen(false);
+                    }
+                  : undefined
+              }
+            >
+              <div
+                className={
+                  mobileDrawerOpen
+                    ? 'relative w-full max-w-md h-full p-2.5 sm:p-4 flex flex-col lg:max-w-none lg:p-0'
+                    : 'w-full h-full'
+                }
+              >
+                {mobileDrawerOpen && (
+                  <div className="lg:hidden flex items-center justify-between px-3.5 py-2 mb-2 rounded-xl gala-panel text-xs font-semibold text-[var(--text-main)] shrink-0">
+                    <span>Event Studio &amp; Roster</span>
+                    <button
+                      type="button"
+                      onClick={() => setMobileDrawerOpen(false)}
+                      aria-label="Close management panel"
+                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-[var(--text-main)] transition-colors"
+                    >
+                      <span>Done</span>
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+                <div className={mobileDrawerOpen ? 'flex-1 min-h-0' : 'h-full'}>
+                  <ManagementDrawer
                 activeTab={activeDrawerTab}
                 onTabChange={setActiveDrawerTab}
                 participants={participants}
@@ -1071,6 +1191,8 @@ export default function App() {
                 }
                 onOpenOnboarding={() => setShowOnboarding(true)}
               />
+                </div>
+              </div>
             </div>
           )}
         </div>

@@ -157,7 +157,7 @@ export function ManagementDrawer({
   const [selectedDeptFilter, setSelectedDeptFilter] = useState('ALL');
 
   // Bulk paste & duplicate warning state
-  const [showBulkPaste, setShowBulkPaste] = useState(true);
+  const [showBulkPaste, setShowBulkPaste] = useState(false);
   const [bulkText, setBulkText] = useState('');
   const [duplicateManualPending, setDuplicateManualPending] = useState<{
     name: string;
@@ -426,12 +426,12 @@ export function ManagementDrawer({
       className="gala-panel rounded-2xl flex flex-col h-full min-h-[520px] lg:min-h-0 lg:h-full lg:max-h-none overflow-hidden"
     >
       {/* Clean Top Segmented Navigation */}
-      <div className="p-3 border-b gala-hairline">
+      <div className="p-2.5 sm:p-3 border-b gala-hairline">
         <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/35 border border-white/10">
           <button
             type="button"
             onClick={() => onTabChange('participants')}
-            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`min-h-[38px] sm:min-h-[34px] px-1 sm:px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'participants'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -442,7 +442,7 @@ export function ManagementDrawer({
           <button
             type="button"
             onClick={() => onTabChange('winners')}
-            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`min-h-[38px] sm:min-h-[34px] px-1 sm:px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'winners'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -453,7 +453,7 @@ export function ManagementDrawer({
           <button
             type="button"
             onClick={() => onTabChange('history')}
-            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`min-h-[38px] sm:min-h-[34px] px-1 sm:px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'history'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -464,7 +464,7 @@ export function ManagementDrawer({
           <button
             type="button"
             onClick={() => onTabChange('celebration')}
-            className={`px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
+            className={`min-h-[38px] sm:min-h-[34px] px-1 sm:px-1.5 py-2 text-[11px] font-medium rounded-lg transition-colors whitespace-nowrap truncate ${
               activeTab === 'celebration'
                 ? 'gala-primary-btn shadow-sm'
                 : 'text-[#C9AEB7] hover:text-[var(--text-main)]'
@@ -745,7 +745,7 @@ export function ManagementDrawer({
                           {/* Interactive custom segment color swatch */}
                           <label
                             title="Customize segment color"
-                            className="relative w-4 h-4 rounded-full shrink-0 cursor-pointer border border-white/25 overflow-hidden"
+                            className="relative w-6 h-6 sm:w-4 sm:h-4 rounded-full shrink-0 cursor-pointer border border-white/25 overflow-hidden"
                             style={{ backgroundColor: resolvedColor }}
                           >
                             <input
@@ -772,7 +772,7 @@ export function ManagementDrawer({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-0.5 shrink-0">
+                        <div className="flex items-center gap-1 sm:gap-0.5 shrink-0">
                           <button
                             type="button"
                             disabled={isBusy}
@@ -781,12 +781,12 @@ export function ManagementDrawer({
                             }
                             title={p.active ? 'Temporarily exclude from draw' : 'Include in draw'}
                             aria-label={p.active ? `Exclude ${p.name}` : `Include ${p.name}`}
-                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors disabled:opacity-35"
+                            className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-md flex items-center justify-center text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors disabled:opacity-35"
                           >
                             {p.active ? (
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                             ) : (
-                              <EyeOff className="w-3.5 h-3.5" />
+                              <EyeOff className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                             )}
                           </button>
                           <button
@@ -795,9 +795,9 @@ export function ManagementDrawer({
                             onClick={() => startEdit(p)}
                             title="Edit entry"
                             aria-label={`Edit ${p.name}`}
-                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors disabled:opacity-35"
+                            className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-md flex items-center justify-center text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors disabled:opacity-35"
                           >
-                            <Edit3 className="w-3.5 h-3.5" />
+                            <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                           </button>
                           <button
                             type="button"
@@ -805,9 +805,9 @@ export function ManagementDrawer({
                             onClick={() => onDeleteParticipant(p.id)}
                             title="Remove from roster"
                             aria-label={`Delete ${p.name}`}
-                            className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--stage-accent-soft)] hover:bg-white/5 transition-colors disabled:opacity-35"
+                            className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-md flex items-center justify-center text-[#C9AEB7] hover:text-[var(--stage-accent-soft)] hover:bg-white/5 transition-colors disabled:opacity-35"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                           </button>
                         </div>
                       </>
@@ -1073,12 +1073,12 @@ export function ManagementDrawer({
       {activeTab === 'celebration' && (
         <div className="flex-1 flex flex-col min-h-0">
           {/* Sub-navigation bar */}
-          <div className="px-4 pt-3 pb-2.5 border-b gala-hairline">
-            <div className="grid grid-cols-4 gap-1">
+          <div className="px-3 sm:px-4 pt-3 pb-2.5 border-b gala-hairline">
+            <div className="flex sm:grid sm:grid-cols-4 gap-1 overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('branding')}
-                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 min-h-[36px] sm:min-h-[32px] px-2.5 sm:px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   customizeSubTab === 'branding'
                     ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
                     : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
@@ -1091,7 +1091,7 @@ export function ManagementDrawer({
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('theme')}
-                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 min-h-[36px] sm:min-h-[32px] px-2.5 sm:px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   customizeSubTab === 'theme'
                     ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
                     : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
@@ -1104,7 +1104,7 @@ export function ManagementDrawer({
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('message')}
-                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 min-h-[36px] sm:min-h-[32px] px-2.5 sm:px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   customizeSubTab === 'message'
                     ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
                     : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'
@@ -1117,7 +1117,7 @@ export function ManagementDrawer({
               <button
                 type="button"
                 onClick={() => setCustomizeSubTab('pacing')}
-                className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1 min-h-[36px] sm:min-h-[32px] px-2.5 sm:px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   customizeSubTab === 'pacing'
                     ? 'bg-white/12 text-[var(--text-main)] border border-[var(--stage-gold)]/45'
                     : 'text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/[0.04] border border-transparent'

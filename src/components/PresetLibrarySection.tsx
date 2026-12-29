@@ -219,7 +219,7 @@ export function PresetLibrarySection({
                         `Loaded preset "${preset.name}". Your participant roster is unchanged.`
                       );
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-[var(--stage-gold)]/30 text-[11px] font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap"
+                    className="min-h-[34px] sm:min-h-0 px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-[var(--stage-gold)]/30 text-[11px] font-semibold text-[var(--text-main)] transition-colors whitespace-nowrap"
                   >
                     Load
                   </button>
@@ -232,18 +232,18 @@ export function PresetLibrarySection({
                     }}
                     title="Overwrite this preset with current settings"
                     aria-label={`Update preset ${preset.name}`}
-                    className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--stage-gold)] hover:bg-white/5 transition-colors"
+                    className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-md flex items-center justify-center text-[#C9AEB7] hover:text-[var(--stage-gold)] hover:bg-white/5 transition-colors"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
+                    <RefreshCw className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => exportPresetToJson(preset)}
                     title="Export preset as .json"
                     aria-label={`Export preset ${preset.name}`}
-                    className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors"
+                    className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-md flex items-center justify-center text-[#C9AEB7] hover:text-[var(--text-main)] hover:bg-white/5 transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                   <button
                     type="button"
@@ -253,9 +253,9 @@ export function PresetLibrarySection({
                     }}
                     title="Delete preset"
                     aria-label={`Delete preset ${preset.name}`}
-                    className="p-1.5 rounded-md text-[#C9AEB7] hover:text-[var(--stage-accent-soft)] hover:bg-white/5 transition-colors"
+                    className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-md flex items-center justify-center text-[#C9AEB7] hover:text-[var(--stage-accent-soft)] hover:bg-white/5 transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                 </div>
               </div>

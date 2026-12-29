@@ -122,7 +122,7 @@ export function WinnerCelebrationModal({
           {/* Unboxed ceremonial metadata line */}
           <div
             style={{ color: hexToRgba(goldColor, 0.92) }}
-            className="flex items-center justify-center gap-2 text-xs font-mono tabular-nums tracking-wide"
+            className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-mono tabular-nums tracking-wide"
           >
             {inBatch && (
               <>

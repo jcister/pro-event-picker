@@ -632,7 +632,9 @@ export const SpinWheelCanvas = forwardRef<SpinWheelHandle, SpinWheelCanvasProps>
         <div
           ref={containerRef}
           style={{
-            maxWidth: expanded ? 'min(700px, 58dvh)' : 'min(600px, 48dvh)',
+            maxWidth: expanded
+              ? 'min(700px, max(240px, 58dvh))'
+              : 'min(600px, max(240px, 48dvh))',
           }}
           className="relative flex items-center justify-center w-full aspect-square"
         >

@@ -418,9 +418,9 @@ export function HistoryPanel({
                         }}
                         title="Delete archived session"
                         aria-label={`Delete session ${session.name}`}
-                        className="p-1 rounded text-[#C9AEB7]/70 hover:text-[var(--stage-accent-soft)] hover:bg-white/5 transition-colors"
+                        className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-0 p-1.5 sm:p-1 rounded flex items-center justify-center text-[#C9AEB7]/70 hover:text-[var(--stage-accent-soft)] hover:bg-white/5 transition-colors"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                       </button>
                     </div>
                   </div>
