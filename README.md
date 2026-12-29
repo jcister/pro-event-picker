@@ -6,7 +6,7 @@
 
 > **Open-Source Author & AI Disclosure:** Created by **Joshua M. Cister** _(CCS Faculty, University of the Immaculate Conception – Davao & Software Developer)_ · Designed and developed with the assistance of **Google AI Studio** · Released under the [MIT License](./LICENSE).
 
-An auditorium-grade, universal raffle draw and winner picker web application featuring a physics-driven **Spin the Wheel** and a real-time **Three.js 3D Broadcast Race** (3D Reindeer, 3D Rubber Ducks, and 3D Starlight Cruisers), complete with reusable event presets and offline session history—built for universities, corporate galas, town halls, and live stage events.
+An auditorium-grade, universal raffle draw and winner picker web application featuring a physics-driven **Spin the Wheel** and a real-time **Three.js 3D Broadcast Race** (3D Reindeer, 3D Rubber Ducks, and 3D Starlight Cruisers), complete with reusable event presets and offline session history. **Built for any occasion—not just holidays**—use it for corporate town halls, community meetups, team-building events, fundraisers, birthdays, weddings, conferences, live streams, and seasonal celebrations alike.
 
 ---
 
@@ -144,9 +144,9 @@ npm run lint
 
 ### Step 1: Load Your Participants
 
-1. Open the **Entries** tab in the right-hand panel (comes pre-loaded with 280 sample entries so you can test right away).
+1. Open the **Entries** tab in the right-hand panel (comes pre-loaded with 5 sample entries so you can test right away).
 2. Click **Import Excel / CSV** to upload your own roster (`.xlsx`, `.xls`, or `.csv`).
-   - Make sure Row 1 contains headers like `Name` and `Department` (or click **Template** to download a sample sheet). Department/team is optional and can be left blank.
+   - Make sure Row 1 contains headers like `Name` and `Group / Team` (or click **Template** to download a sample sheet). Group/team is optional and can be left blank.
    - Confirm the detected columns and review any flagged duplicate names before clicking **Import**.
 3. Use **Add Entry** or **Bulk Paste** for last-minute additions, or click the color dot beside any participant to customize their wheel/racer color.
 
@@ -154,10 +154,10 @@ npm run lint
 
 1. Open the **Customize** tab:
    - **Branding**:
-     - Use **Event Presets** to load the built-in **Preload UIC** preset, click **Save Current** to save your active setup as a reusable preset (optionally bundling your logo), or **Import / Backup** presets as `.json` files.
+     - Use **Event Presets** to click **Save Current** and save your active setup as a reusable preset (optionally bundling your logo), or **Import / Backup** presets as `.json` files.
      - Update the top script title, main headline, subtitle, winner modal greeting, footer tagline, and wheel center emblem (pick a preset icon or upload a `1:1` square logo).
    - **Theme**: Pick a stage color theme or enable **Custom Gradient & Accent**, choose the ambient particle effect (**Sparkles**, **Snow**, **Petals**, **Off**), select your **3D Race Character & World**, and choose a **Wheel Segment Palette**.
-   - **Message**: Customize both the standard winner celebration message (`{name}`, `{department}`) and the **When No Department / Team** rephrased message (`{name}`), verify both in **Live Preview**, adjust spin/race duration sliders, and test the fanfare volume.
+   - **Message**: Customize both the standard winner celebration message (`{name}`, `{department}`) and the **When No Group / Team** rephrased message (`{name}`), verify both in **Live Preview**, adjust spin/race duration sliders, and test the fanfare volume.
 
 ### Step 3: Run the Draw on Stage
 

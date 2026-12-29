@@ -290,106 +290,18 @@ export const DEFAULT_CELEBRATION_SETTINGS: CelebrationSettings = {
   volume: 0.72,
   ambientEffect: 'sparkles',
   raceTheme: 'reindeer',
-  institutionTitle: 'Grand Celebration Gala',
-  eventHeading: 'Annual Raffle Draw',
-  eventSubtitle: 'Live Prize Draw & Celebration Stage',
-  footerMotto: 'Celebrating Excellence, Community, and Shared Milestones',
+  institutionTitle: 'Pro Event Picker',
+  eventHeading: 'Prize Draw & Celebration',
+  eventSubtitle: 'Live Raffle Wheel & 3D Race Stage',
+  footerMotto: 'Fair, Interactive Draws for Every Occasion',
   selectedIconId: DEFAULT_SAMPLE_ICON_ID,
   logoDataUrl: null,
 };
 
-const SAMPLE_DEPARTMENTS: string[] = [
-  'Information Technology',
-  'Finance & Accounting',
-  'Engineering & Operations',
-  'Health & Sciences',
-  'Business Administration',
-  'Education & Training',
-  'Arts & Humanities',
-  'Research & Development',
-  'Human Resources',
-  'Library & Knowledge Center',
-  'Student & Member Services',
-  'Marketing & Communications',
-  'Quality Assurance',
-  'Legal & Compliance',
-  'Community Relations',
+export const SAMPLE_PARTICIPANTS: Participant[] = [
+  { id: 'sample-001', name: 'Alex Rivera', department: 'Blue Team', active: true },
+  { id: 'sample-002', name: 'Sam Taylor', department: 'Gold Team', active: true },
+  { id: 'sample-003', name: 'Jamie Chen', department: 'VIP Guests', active: true },
+  { id: 'sample-004', name: 'Morgan Lee', department: 'Community', active: true },
+  { id: 'sample-005', name: 'Jordan Patel', department: 'Organizers', active: true },
 ];
-
-const FIRST_NAMES: string[] = [
-  'Maria Elena', 'Ricardo', 'Clarissa', 'Gabriel', 'Patricia Mae', 'Antonio', 'Bernadette',
-  'Rafael', 'Josephine', 'Lorenzo', 'Angelica', 'Emmanuel', 'Theresa', 'Miguelito', 'Carmela',
-  'Fernando', 'Rosario', 'Eduardo', 'Marisol', 'Danilo', 'Kristine Joy', 'Alejandro', 'Lourdes',
-  'Ramon', 'Beatriz', 'Arturo', 'Evelyn', 'Vicente', 'Cecilia', 'Roberto', 'Grace Anne',
-  'Nestor', 'Corazon', 'Enrique', 'Imelda', 'Renato', 'Victoria', 'Alfredo', 'Milagros',
-  'Ernesto', 'Teresita', 'Rodolfo', 'Marites', 'Cesar', 'Rowena', 'Rolando', 'Jocelyn',
-  'Orlando', 'Lilibeth', 'Jaime', 'Aileen', 'Armando', 'Gemma', 'Gerardo', 'Michelle',
-  'Reynaldo', 'Stephanie', 'Ferdinand', 'Kathryn', 'Leonardo', 'Melissa', 'Benjamin', 'Jennifer',
-  'Edgardo', 'Charmaine', 'Salvador', 'Camille', 'Francisco', 'Hannah Grace', 'Dominador', 'Nicole',
-  'Teodoro', 'Andrea Mae', 'Virgilio', 'Bianca', 'Gregorio', 'Sophia', 'Mariano', 'Isabella',
-  'Esteban', 'Clarisse', 'Guillermo', 'Samantha', 'Hector', 'Valerie', 'Oscar', 'Christine',
-  'Raul', 'Pauline', 'Sergio', 'Danielle', 'Ruben', 'Abigail', 'Noel', 'Katrina',
-  'Joel', 'Rhea Mae', 'Ariel', 'Shiela', 'Dante', 'Mylene', 'Nicanor', 'Arlene',
-  'Pascual', 'Maricel', 'Leandro', 'Liza Marie', 'Clemente', 'Gina', 'Isidro', 'Eleanor',
-  'Crisanto', 'Vivian', 'Alfonso', 'Cynthia', 'Bonifacio', 'Marilyn', 'Amado', 'Estrella',
-  'Bernardo', 'Norma', 'Lauro', 'Soledad', 'Erwin', 'Janice', 'Dennis', 'Cheryl',
-  'Kenneth', 'Hazel', 'Patrick', 'Lovely Joy', 'Christian', 'Aira', 'Jerome', 'Sheena',
-  'Marvin', 'Czarina', 'Vincent', 'Diane', 'Francis', 'April Rose',
-];
-
-const LAST_NAMES: string[] = [
-  'Santos', 'Villanueva', 'Mendoza', 'Reyes', 'Bautista', 'Dela Cruz', 'Ocampo', 'Soriano',
-  'Lim', 'Navarro', 'Torres', 'Aquino', 'Concepcion', 'Ramos', 'Castillo', 'Garcia',
-  'Rivera', 'Flores', 'Gonzales', 'Salazar', 'Mercado', 'Castro', 'Fernandez', 'Diaz',
-  'Morales', 'Pascual', 'Aguilar', 'Velasco', 'Domingo', 'Perez', 'Santiago', 'De Guzman',
-  'Valdez', 'Alvarez', 'Rosales', 'Corpuz', 'Hernandez', 'Sarmiento', 'Manalo', 'Padilla',
-  'Quintero', 'Escobar', 'Cabrera', 'Miranda', 'Evangelista', 'Pineda', 'Tolentino', 'Serrano',
-  'Ferrer', 'Guevarra', 'Mariano', 'Enriquez', 'Cortez', 'De Leon', 'Magno', 'Gutierrez',
-  'Macapagal', 'Dizon', 'Fajardo', 'Lazaro', 'Galvez', 'Romero', 'Espiritu', 'Ilagan',
-  'Zamora', 'Bathan', 'Espinosa', 'Bustos', 'Abad', 'Natividad', 'Sison', 'Cuevas',
-  'Alcantara', 'Cordero', 'Magsaysay', 'Tiongson', 'Palma', 'Roldan', 'Villareal', 'Montenegro',
-  'Alonzo', 'Castañeda', 'Hidalgo', 'Panganiban', 'Samson', 'Beltran', 'Clemente', 'Solis',
-  'Yabut', 'Cabal', 'Suarez', 'Arellano', 'Legaspi', 'Peralta', 'Balgos', 'Medina',
-  'Banzon', 'Lozano', 'Carreon', 'Arcega',
-];
-
-function getTitlePrefix(dept: string, idx: number): string {
-  if (dept.includes('Engineering')) return idx % 3 === 0 ? 'Ar.' : 'Engr.';
-  if (dept.includes('Legal')) return idx % 2 === 0 ? 'Atty.' : 'Ms.';
-  if (dept.includes('Health') || dept.includes('Research')) {
-    return idx % 3 === 0 ? 'Dr.' : 'Prof.';
-  }
-  if (idx % 6 === 0) return 'Dr.';
-  if (idx % 4 === 0) return 'Prof.';
-  return idx % 2 === 0 ? 'Ms.' : 'Mr.';
-}
-
-function generateSampleRoster(totalCount = 280): Participant[] {
-  const roster: Participant[] = [];
-  const usedNames = new Set<string>();
-
-  for (let i = 0; i < totalCount; i++) {
-    const dept = SAMPLE_DEPARTMENTS[i % SAMPLE_DEPARTMENTS.length];
-    const first = FIRST_NAMES[(i * 7 + Math.floor(i / FIRST_NAMES.length) * 3) % FIRST_NAMES.length];
-    const last = LAST_NAMES[(i * 11 + Math.floor(i / LAST_NAMES.length) * 5) % LAST_NAMES.length];
-    const title = getTitlePrefix(dept, i);
-
-    let fullName = `${title} ${first} ${last}`;
-    if (usedNames.has(fullName)) {
-      const middleInitial = String.fromCharCode(65 + (i % 26));
-      fullName = `${title} ${first} ${middleInitial}. ${last}`;
-    }
-    usedNames.add(fullName);
-
-    roster.push({
-      id: `sample-${String(i + 1).padStart(3, '0')}`,
-      name: fullName,
-      department: dept,
-      active: true,
-    });
-  }
-
-  return roster;
-}
-
-export const SAMPLE_PARTICIPANTS: Participant[] = generateSampleRoster(280);

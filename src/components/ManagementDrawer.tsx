@@ -150,7 +150,7 @@ export function ManagementDrawer({
   const [selectedDeptFilter, setSelectedDeptFilter] = useState('ALL');
 
   // Bulk paste & duplicate warning state
-  const [showBulkPaste, setShowBulkPaste] = useState(false);
+  const [showBulkPaste, setShowBulkPaste] = useState(true);
   const [bulkText, setBulkText] = useState('');
   const [duplicateManualPending, setDuplicateManualPending] = useState<{
     name: string;
@@ -309,8 +309,8 @@ export function ManagementDrawer({
 
   const previewWithDept =
     participants.find((p) => hasDepartmentValue(p.department)) ?? {
-      name: 'Dr. Maria Elena Santos',
-      department: 'Information Technology',
+      name: 'Alex Rivera',
+      department: 'Blue Team',
     };
 
   const previewWithoutDept =
@@ -543,8 +543,8 @@ export function ManagementDrawer({
                   value={newDepartment}
                   onChange={(e) => setNewDepartment(e.target.value)}
                   disabled={isBusy}
-                  placeholder="Department / Team (optional)"
-                  aria-label="Participant department"
+                  placeholder="Group / Team (optional)"
+                  aria-label="Participant group or team"
                   className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/14 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/55 focus:outline-none focus:border-[var(--stage-gold)]"
                 />
               </div>
@@ -620,7 +620,7 @@ export function ManagementDrawer({
                   rows={4}
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
-                  placeholder={'One entry per line (Name, Department):\nDr. Ana Cruz, Health & Sciences\nProf. Mark Tan, Engineering'}
+                  placeholder={'One entry per line (Name, Group / Team):\nAlex Rivera, Blue Team\nSam Taylor, VIP Guests'}
                   className="w-full p-2.5 rounded-lg bg-black/35 border border-white/16 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/50 focus:outline-none focus:border-[var(--stage-gold)]"
                 />
                 <div className="flex justify-end gap-2">
@@ -661,10 +661,10 @@ export function ManagementDrawer({
             <select
               value={selectedDeptFilter}
               onChange={(e) => setSelectedDeptFilter(e.target.value)}
-              aria-label="Filter by department"
+              aria-label="Filter by group or team"
               className="max-w-[140px] px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/14 text-xs text-[#FAF6F7] focus:outline-none focus:border-[var(--stage-gold)]"
             >
-              <option value="ALL">All Departments</option>
+              <option value="ALL">All Groups</option>
               {departments.map((dept) => (
                 <option key={dept} value={dept}>
                   {dept}
@@ -819,7 +819,7 @@ export function ManagementDrawer({
               className="inline-flex items-center gap-1.5 text-[#C9AEB7] hover:text-[#FAF6F7] transition-colors whitespace-nowrap disabled:opacity-40"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Load Sample (280)
+              Load Sample (5)
             </button>
 
             {confirmClearRoster ? (
@@ -1157,7 +1157,7 @@ export function ManagementDrawer({
                       type="text"
                       value={settings.institutionTitle}
                       onChange={(e) => onUpdateSettings({ institutionTitle: e.target.value })}
-                      placeholder="University, Company, or Event Name"
+                      placeholder="Organization, Event, or Host Name"
                       className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                   </div>
@@ -1174,7 +1174,7 @@ export function ManagementDrawer({
                       type="text"
                       value={settings.eventHeading}
                       onChange={(e) => onUpdateSettings({ eventHeading: e.target.value })}
-                      placeholder="Annual Raffle Draw"
+                      placeholder="Prize Draw & Celebration"
                       className="w-full px-3 py-2 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] placeholder:text-[#C9AEB7]/45 focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                   </div>
@@ -1671,7 +1671,7 @@ export function ManagementDrawer({
                         htmlFor="celebration-msg-nodept-input"
                         className="text-[11px] font-medium text-[#C9AEB7]"
                       >
-                        When No Department / Team
+                        When No Group / Team
                       </label>
                       <div className="flex items-center gap-2.5">
                         {settings.messageTemplateNoDept.trim() !== autoRephrasedNoDept.trim() && (
@@ -1703,7 +1703,7 @@ export function ManagementDrawer({
                       className="w-full p-2.5 rounded-lg bg-black/35 border border-white/15 text-xs text-[#FAF6F7] leading-relaxed focus:outline-none focus:border-[var(--stage-gold)]"
                     />
                     <p className="text-[11px] text-[#C9AEB7]/75">
-                      Used automatically whenever a drawn winner has no department or team.
+                      Used automatically whenever a drawn winner has no group or team.
                     </p>
                   </div>
 
@@ -1715,14 +1715,14 @@ export function ManagementDrawer({
                       </span>
                       {noDeptParticipantCount > 0 && (
                         <span className="text-[10px] text-[#C9AEB7] font-mono tabular-nums">
-                          {noDeptParticipantCount} without dept/team
+                          {noDeptParticipantCount} without group/team
                         </span>
                       )}
                     </div>
 
                     <div className="space-y-1">
                       <p className="text-[10px] font-medium text-[#C9AEB7]/80">
-                        With Department ({previewWithDept.department})
+                        With Group / Team ({previewWithDept.department})
                       </p>
                       <p className="text-xs text-[#EADCE1] leading-relaxed">
                         {interpolateCelebrationMessage(
@@ -1738,7 +1738,7 @@ export function ManagementDrawer({
 
                     <div className="space-y-1">
                       <p className="text-[10px] font-medium text-[#C9AEB7]/80">
-                        Without Department / Team (Rephrased)
+                        Without Group / Team (Rephrased)
                       </p>
                       <p className="text-xs text-[#EADCE1] leading-relaxed">
                         {interpolateCelebrationMessage(

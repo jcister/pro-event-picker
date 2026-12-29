@@ -56,6 +56,7 @@ export function detectColumnIndices(headers: string[]): {
     'cluster',
     'section',
     'team',
+    'group',
     'organization',
     'affiliation',
   ];
@@ -289,7 +290,7 @@ function buildWinnersExportRows(winners: WinnerRecord[]) {
     .map((w) => ({
       'Draw #': w.drawNumber,
       Name: w.name,
-      Department: hasDepartmentValue(w.department) ? w.department : '',
+      'Group / Team': hasDepartmentValue(w.department) ? w.department : '',
       Status: w.status === 'absent_voided' ? 'Absent / Voided' : 'Confirmed',
       'Draw Mode': w.mode === 'wheel' ? 'Spin the Wheel' : 'Grand Race',
       'Drawn At': new Date(w.drawnAt).toLocaleString(),
@@ -338,7 +339,7 @@ export function exportWinnersToCSV(winners: WinnerRecord[], eventTitle = 'Event 
 export function downloadSampleRosterTemplate(eventTitle = 'Event Raffle'): void {
   const sampleRows = SAMPLE_PARTICIPANTS.map((p) => ({
     Name: p.name,
-    Department: p.department,
+    'Group / Team': p.department,
   }));
   const worksheet = XLSX.utils.json_to_sheet(sampleRows);
   worksheet['!cols'] = [{ wch: 30 }, { wch: 34 }];
